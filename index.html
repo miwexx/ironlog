@@ -62,9 +62,19 @@ body.lk{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
 .grab{width:42px;height:5px;border-radius:9px;background:#3a4056;margin:0 auto 10px}
 .x{position:sticky;top:0;float:right;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:var(--card2);color:var(--tx);font-size:15px;margin-left:8px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--g);color:#07080c;font-weight:700;padding:10px 18px;border-radius:14px;z-index:99;animation:in .25s}
+.wk{display:flex;justify-content:space-between;margin:14px 0 4px}.wk div{text-align:center;font-size:11px;color:var(--mut);flex:1}.wk b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;margin:5px auto 0;background:var(--card2);color:var(--tx);font-size:14px}.wk .d b{background:var(--g);color:#07080c}.wk .t b{box-shadow:0 0 0 2px var(--ac)}
+.bm{display:flex;justify-content:center;gap:4px}.bm svg{width:100%;max-width:250px;height:auto}.bm.sm svg{max-width:170px}
+.mz{stroke:#0b0d12;stroke-width:1.5;transition:fill .2s;cursor:pointer}.mg{fill:#171b2b}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:3px;margin:12px 0}.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:11px;font-weight:600;font-size:14px}.seg button.on{background:var(--card);color:var(--tx)}
+.pill{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:3px}
+.back{background:none;border:0;color:var(--ac2);font-size:16px;font-weight:600;padding:4px 0}
+.hero .thumb{width:58px;height:58px;font-size:22px}
 </style></head><body><div id="app"></div><div id="tm"></div><div id="md"></div>
 <script>
 const $=s=>document.querySelector(s);
+const lk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 const IMG='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 const DBURL='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
 // e: G=full gym, D=dumbbells, B=bodyweight, R=bands/pull-up bar
@@ -97,7 +107,7 @@ let S=JSON.parse(localStorage.getItem('ironlog')||'null')||{profile:null,plan:nu
 let UI={tab:'home',step:0,draft:{goal:'muscle',days:4,mins:60,eq:'G',lvl:'intermediate',unit:'kg',avoid:''}};
 let DB=null,DBI={},DBX=null,FC={};
 const REG=[],REGK={};const rg=x=>{let k=REGK[x.q];if(k===undefined){k=REG.push(x)-1;REGK[x.q]=k}return k};
-const dt=k=>detail(REG[k].q,REG[k].n);
+const dt=k=>detail(REG[k].q,REG[k].n,REG[k].g);
 const save=()=>localStorage.setItem('ironlog',JSON.stringify(S));
 fetch(DBURL).then(r=>r.json()).then(j=>{DB=j;j.forEach(x=>DBI[x.name.toLowerCase()]=x);render()}).catch(()=>{});
 function find(q){if(!DB)return null;q=q.toLowerCase();if(DBI[q])return DBI[q];if(q in FC)return FC[q];
@@ -137,7 +147,7 @@ function render(){const a=$('#app'),y=locked()?lockY:scrollY;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function tabs(){const t=[['home','🏠','Home'],['workout','🏋️','Workout'],['library','📖','Exercises'],['progress','📈','Progress'],['settings','⚙️','Plan']];
- return `<div class="tabs">${t.map(([k,i,l])=>`<button class="${UI.tab===k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('')}</div>`}
+ return `<div class="tabs">${t.map(([k,i,l])=>`<button class="${UI.tab===k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}${k==='workout'&&S.active?'<i class="pill"></i>':''}</button>`).join('')}</div>`}
 function go(t){UI.tab=t;render();scrollTo(0,0)}
 
 // ---------- onboarding
@@ -157,37 +167,45 @@ function nextStep(){if(UI.step<5){UI.step++;render();return}
  S.profile={...UI.draft};S.plan=genPlan(S.profile);S.logs=S.logs||[];save();UI.tab='home';render()}
 
 // ---------- home
-function nextDay(){const n=S.plan.length;const c=S.logs.length?S.logs[S.logs.length-1].day+1:0;return c%n}
+function nextDay(){const n=S.plan.length;const ls=S.logs.filter(l=>!l.quick);const c=ls.length?ls[ls.length-1].day+1:0;return c%n}
 function recovery(){const t={};S.logs.forEach(l=>l.ex.forEach(e=>{const g=e.g||(EX.find(x=>x.n===e.n)||{}).g;if(g)t[g]=Math.max(t[g]||0,new Date(l.date).getTime())}));
  return Object.keys(GN).map(g=>[g,t[g]?Math.min(100,Math.round((Date.now()-t[g])/36e5/72*100)):100])}
-function home(){const p=S.plan,nd=nextDay(),day=p[nd];const wk=weekCount();
- return `<div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Hey, let's train 👋</h1>
- <div class="hero"><div class="sub">UP NEXT · Day ${nd+1}</div><h1>${day.name}</h1><div class="sub">${day.ex.length} exercises · ~${S.profile.mins} min</div>
- <button class="btn" style="background:#07080c" onclick="startWorkout(${nd})">${S.active?'Resume workout':'Start workout'}</button></div>
- <div class="card row"><div class="stat"><b>${wk}/${S.profile.days}</b><span>this week</span></div><div class="stat"><b>${S.logs.length}</b><span>total workouts</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div></div>
- <h2>Muscle recovery</h2><div class="card">${recovery().map(([g,v])=>`<div class="rec"><span>${GN[g]}</span><i><b style="width:${v}%"></b></i><span class="sub">${v}%</span></div>`).join('')}<div class="sub" style="margin-top:8px">Full bar = recovered (about 72h after training).</div></div>
+function goLib(g){LG=g;LN=40;LQ='';go('library')}
+function home(){const p=S.plan,nd=nextDay(),a=S.active,cur=a?p[a.day]:p[nd],hr=new Date().getHours(),gr=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ const dow=(new Date().getDay()+6)%7,mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-dow);const dn=new Set(S.logs.map(l=>lk(new Date(l.date))));
+ const wk=[...'MTWTFSS'].map((c,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return `<div class="${dn.has(lk(d))?'d':''} ${i===dow?'t':''}">${c}<b>${d.getDate()}</b></div>`}).join('');
+ const tot=a?a.ex.reduce((s,e)=>s+e.sets.length,0):0,dd=a?a.ex.reduce((s,e)=>s+e.sets.filter(x=>x.done).length,0):0;
+ const rec=Object.fromEntries(recovery()),col=g=>`hsl(${Math.round((rec[g]||0)*1.5)},70%,48%)`;
+ return `<div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>${gr} 👋</h1>
+ <div class="card"><div class="wk">${wk}</div></div>
+ <div class="hero"><div class="sub">${a?'IN PROGRESS':'UP NEXT · DAY '+(nd+1)}</div><h1>${cur.name}</h1><div class="sub">${a?`${dd}/${tot} sets done`:`${cur.ex.length} exercises · ~${S.profile.mins} min`}</div>
+ <div class="row" style="margin:14px 0 4px">${cur.ex.slice(0,4).map(thumb).join('')}</div>
+ <div style="margin-top:8px">${[...new Set(cur.ex.map(e=>GN[e.g]))].map(m=>`<span class="chip" style="background:#0b1a1a33;color:#07080c">${m}</span>`).join('')}</div>
+ <button class="btn" style="background:#07080c" onclick="startWorkout(${a?a.day:nd})">${a?'Resume workout':'Start workout'}</button></div>
+ <div class="card row"><div class="stat"><b>${weekCount()}/${S.profile.days}</b><span>this week</span></div><div class="stat"><b>${S.logs.filter(l=>!l.quick).length}</b><span>workouts</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div></div>
+ <h2>Muscle recovery</h2><div class="card"><div class="bm sm">${bodyMap('front',col,'goLib')}${bodyMap('back',col,'goLib')}</div><div class="sub" style="text-align:center">Red = just trained · Green = recovered. Tap a muscle to browse exercises.</div></div>
  <h2>Your ${S.profile.days}-day plan</h2>
  ${p.map((d,i)=>`<div class="card" onclick="showDay(${i})"><div class="row sp"><h3>Day ${i+1} · ${d.name}</h3><span><button class="btn sm alt" onclick="event.stopPropagation();regenDay(${i})">🔀</button> <button class="btn sm alt" onclick="event.stopPropagation();startWorkout(${i})">Start</button></span></div>
  <div style="margin-top:10px">${d.ex.map(e=>`<span class="chip">${e.n}</span>`).join('')}</div></div>`).join('')}`}
 function showDay(i){const d=S.plan[i];modal(`<h1>${d.name}</h1>${d.ex.map(e=>`<div class="row" style="margin:12px 0" onclick="dt(${rg(e)})">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${e.sets} sets × ${e.reps}</div></div></div>`).join('')}<button class="btn alt" onclick="closeModal()">Close</button>`)}
-function weekCount(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return S.logs.filter(l=>new Date(l.date)>=d).length}
-function streak(){const ds=new Set(S.logs.map(l=>l.date.slice(0,10)));let n=0,d=new Date();if(!ds.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
- while(ds.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+function weekCount(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return S.logs.filter(l=>!l.quick&&new Date(l.date)>=d).length}
+function streak(){const ds=new Set(S.logs.map(l=>lk(new Date(l.date))));let n=0,d=new Date();if(!ds.has(lk(d)))d.setDate(d.getDate()-1);
+ while(ds.has(lk(d))){n++;d.setDate(d.getDate()-1)}return n}
 
 // ---------- workout
 function mkEx(e){const l=last(e.n),top=parseInt(String(e.reps).split('-').pop())||10,inc=S.profile.unit==='kg'?2.5:5;
  const up=!!(l&&l.every(s=>s.r>=top&&s.w>0)),nw=up?+(Math.max(...l.map(s=>s.w))+inc).toFixed(1):0;
  return{...e,up:up?nw:0,sets:Array.from({length:e.sets},(_,i)=>({w:up?nw:(l&&l[i]?l[i].w:(l?l[l.length-1].w:'')),r:up?'':(l&&l[i]?l[i].r:''),done:false}))}}
-function startWorkout(di){if(!S.active||S.active.day!==di){S.active={day:di,start:Date.now(),ex:S.plan[di].ex.map(mkEx)};save()}
+function startWorkout(di){if(S.active&&S.active.day!==di&&!confirm('Start a different day? Your current workout progress will be replaced.'))return;if(!S.active||S.active.day!==di){S.active={day:di,start:Date.now(),ex:S.plan[di].ex.map(mkEx)};save()}
  closeModal(true);go('workout');wake(true)}
 function workout(){const a=S.active;if(!a)return `<h1>Workout</h1><div class="card"><p class="sub">No workout in progress. Pick a day to begin.</p>${S.plan.map((d,i)=>`<button class="btn alt" onclick="startWorkout(${i})">Day ${i+1} · ${d.name}</button>`).join('')}</div>`;
  const done=a.ex.reduce((s,e)=>s+e.sets.filter(x=>x.done).length,0),tot=a.ex.reduce((s,e)=>s+e.sets.length,0);
- return `<h1>${S.plan[a.day].name}</h1><div class="sub">${done}/${tot} sets done · <span id="el"></span></div><div class="prog"><i style="width:${tot?done/tot*100:0}%"></i></div>
+ return `<button class="back" onclick="goBack()">‹ Home</button><h1>${S.plan[a.day].name}</h1><div class="sub">${done}/${tot} sets done · <span id="el"></span></div><div class="prog"><i style="width:${tot?done/tot*100:0}%"></i></div>
  ${a.ex.map((e,i)=>{const l=last(e.n);return `<div class="card"><div class="row" onclick="dt(${rg(e)})">${thumb(e)}<div style="flex:1"><h3>${e.n}</h3><div class="sub">Target ${e.sets} × ${e.reps}</div><div class="sub">${l?'Last: '+l.map(s=>fmt(s.w,s.r)).join(', '):'First time — pick a light weight'}</div>${e.up?`<div class="up">↑ Time to go up: try ${e.up}${S.profile.unit}</div>`:''}</div></div>
  <div class="hd"><span>SET</span><span>${S.profile.unit.toUpperCase()}</span><span>REPS</span><span></span></div>
  ${e.sets.map((s,j)=>`<div class="set"><span class="n">${j+1}</span><input type="number" inputmode="decimal" value="${s.w}" onfocus="this.select()" onchange="upd(${i},${j},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" placeholder="${String(e.reps).split('-')[0]}" onfocus="this.select()" onchange="upd(${i},${j},'r',this.value)"><button class="ck ${s.done?'on':''}" onclick="chk(${i},${j})">✓</button></div>`).join('')}
  <div class="row" style="margin-top:10px"><button class="btn sm alt" onclick="addSet(${i})">+ Set</button><button class="btn sm alt" onclick="remSet(${i})">− Set</button><button class="btn sm alt" onclick="swap(${i})">Swap exercise</button></div></div>`}).join('')}
- <button class="btn alt" onclick="addEx()">+ Add exercise</button><button class="btn" onclick="finish()">Finish workout</button><button class="btn alt" onclick="if(confirm('Discard this workout?')){S.active=null;save();wake(false);render()}">Discard</button>`}
+ <button class="btn alt" onclick="addEx()">+ Add exercise</button><button class="btn" onclick="finish()">Finish workout</button><p class="sub" style="text-align:center;margin-top:16px">Your workout is saved automatically. Swipe right from the left edge to go back and resume anytime.</p>`}
 function upd(i,j,k,v){S.active.ex[i].sets[j][k]=v;save()}
 function chk(i,j){const s=S.active.ex[i].sets[j];if(!s.r){s.r=parseInt(S.active.ex[i].reps)||8}s.done=!s.done;save();render();if(s.done)rest(S.profile.rest||90)}
 function addSet(i){const s=S.active.ex[i].sets;const l=s[s.length-1]||{w:'',r:''};s.push({w:l.w,r:l.r,done:false});save();render()}
@@ -207,19 +225,38 @@ let rt=null;function rest(sec){stopRest();let t=sec;const draw=()=>$('#tm').inne
  window.t_add=()=>{t+=15;draw()};draw();rt=setInterval(()=>{t--;if(t<=0){stopRest();navigator.vibrate&&navigator.vibrate(300)}else draw()},1000)}
 function stopRest(){clearInterval(rt);$('#tm').innerHTML=''}
 
-// ---------- library (curated + full database)
-let LQ='',LG='all',LE=true,LN=40;
+// ---------- library (body map + full database)
+let LQ='',LG=null,LE=true,LN=40,LV='front';
 function libAll(){const seen=new Set(),out=[];[...EX,...dbEx()].forEach(e=>{const k=e.n.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(e)});return out}
-function libFilter(){const q=LQ.toLowerCase();return libAll().filter(e=>(LG==='all'||e.g===LG)&&e.n.toLowerCase().includes(q)&&(!LE||(e.e?e.e.includes(S.profile.eq):eqOK(e.raw,S.profile.eq,e.n))))}
-function library(){const gs=['all',...Object.keys(ICON)];
- return `<h1>Exercises</h1><div class="sub">${DB?'Full library':'Loading full library…'}</div><input class="s" style="margin-top:12px" placeholder="Search exercises" value="${esc(LQ)}" oninput="LQ=this.value;LN=40;libList()">
- <div style="margin:12px 0;overflow:auto;white-space:nowrap"><button class="chip" style="border:0;${LE?'background:var(--ok);color:#06150f':''}" onclick="LE=!LE;LN=40;render()">My equipment</button>${gs.map(g=>`<button class="chip" style="border:0;${LG===g?'background:var(--ac);color:#fff':''}" onclick="LG='${g}';LN=40;render()">${GN[g]||g}</button>`).join('')}</div><div id="ll">${libItems()}</div>`}
+function libFilter(){const q=LQ.trim().toLowerCase();return libAll().filter(e=>(!LG||e.g===LG)&&e.n.toLowerCase().includes(q)&&(!LE||(e.e?e.e.includes(S.profile.eq):eqOK(e.raw,S.profile.eq,e.n))))}
+const BODY={front:[['shoulder','ellipse',{cx:58,cy:86,rx:16,ry:14}],['shoulder','ellipse',{cx:142,cy:86,rx:16,ry:14}],['chest','rect',{x:70,y:76,width:28,height:36,rx:11}],['chest','rect',{x:102,y:76,width:28,height:36,rx:11}],['bi','rect',{x:36,y:100,width:18,height:46,rx:9}],['bi','rect',{x:146,y:100,width:18,height:46,rx:9}],['core','rect',{x:78,y:116,width:44,height:64,rx:12}],['quad','rect',{x:72,y:208,width:27,height:90,rx:13}],['quad','rect',{x:101,y:208,width:27,height:90,rx:13}],['calf','rect',{x:75,y:303,width:22,height:70,rx:11}],['calf','rect',{x:103,y:303,width:22,height:70,rx:11}]],
+ back:[['shoulder','ellipse',{cx:58,cy:86,rx:16,ry:14}],['shoulder','ellipse',{cx:142,cy:86,rx:16,ry:14}],['back','rect',{x:68,y:76,width:64,height:86,rx:18}],['tri','rect',{x:36,y:100,width:18,height:46,rx:9}],['tri','rect',{x:146,y:100,width:18,height:46,rx:9}],['post','rect',{x:74,y:166,width:52,height:38,rx:16}],['post','rect',{x:72,y:208,width:27,height:90,rx:13}],['post','rect',{x:101,y:208,width:27,height:90,rx:13}],['calf','rect',{x:75,y:303,width:22,height:70,rx:11}],['calf','rect',{x:103,y:303,width:22,height:70,rx:11}]]};
+function bodyMap(view,fill,fn){const st='<circle class="mg" cx="100" cy="38" r="18"/><rect class="mg" x="92" y="54" width="16" height="18" rx="6"/><rect class="mg" x="64" y="68" width="72" height="140" rx="24"/><rect class="mg" x="31" y="148" width="17" height="58" rx="8"/><rect class="mg" x="152" y="148" width="17" height="58" rx="8"/><rect class="mg" x="72" y="200" width="56" height="110" rx="20"/>';
+ return `<svg viewBox="0 0 200 380">${st}${BODY[view].map(([g,t,a])=>`<${t} class="mz" ${Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')} style="fill:${fill(g)}" onclick="${fn}('${g}')"/>`).join('')}</svg>`}
+function pickG(g){LG=g;LN=40;LQ='';render();scrollTo(0,0)}
+function libSearch(v){const was=!!(LG||LQ.trim());LQ=v;LN=40;const now=!!(LG||LQ.trim());if(was&&now&&$('#ll'))libList();else{render();const e=$('#lq');if(e){e.focus();e.setSelectionRange(v.length,v.length)}}}
+function library(){const q=LQ.trim(),srch=`<input class="s" id="lq" placeholder="Search all exercises" value="${esc(LQ)}" oninput="libSearch(this.value)">`;
+ if(!LG&&!q)return `<h1>Exercises</h1><div class="sub">${DB?'Tap a muscle to see its exercises':'Loading full library…'}</div><div style="margin-top:12px">${srch}</div>
+ <div class="seg"><button class="${LV==='front'?'on':''}" onclick="LV='front';render()">Front</button><button class="${LV==='back'?'on':''}" onclick="LV='back';render()">Back</button></div>
+ <div class="bm">${bodyMap(LV,g=>'#2b3350','pickG')}</div>
+ <div style="text-align:center;margin-top:10px">${Object.keys(GN).map(g=>`<button class="chip" style="border:0" onclick="pickG('${g}')">${GN[g]}</button>`).join('')}</div>`;
+ return `${LG&&!q?`<button class="back" onclick="LG=null;render()">‹ Body map</button><h1 style="margin-top:4px">${GN[LG]}</h1>`:'<button class="back" onclick="LG=null;LQ=\'\';render()">‹ Body map</button><h1 style="margin-top:4px">Search</h1>'}<div style="margin-top:8px">${srch}</div>
+ <div style="margin:12px 0"><button class="chip" style="border:0;${LE?'background:var(--ok);color:#06150f':''}" onclick="LE=!LE;LN=40;render()">My equipment only</button>${LG&&q?`<button class="chip" style="border:0;background:var(--ac);color:#fff" onclick="LG=null;render()">${GN[LG]} ✕</button>`:''}</div><div id="ll">${libItems()}</div>`}
 function libItems(){const l=libFilter();return l.slice(0,LN).map(e=>`<div class="card row" onclick="dt(${rg(e)})">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${GN[e.g]}</div></div></div>`).join('')+(l.length>LN?`<button class="btn alt" onclick="LN+=40;libList()">Show more (${l.length-LN} left)</button>`:'')||'<p class="sub">No matches.</p>'}
 function libList(){$('#ll').innerHTML=libItems()}
-function detail(q,n){const x=find(q);const l=last(n);
+let QL={n:'',g:'',q:'',sets:[]};
+function qlRender(){$('#ql').innerHTML=`<div class="hd"><span>SET</span><span>${S.profile.unit.toUpperCase()}</span><span>REPS</span><span></span></div>${QL.sets.map((s,j)=>`<div class="set"><span class="n">${j+1}</span><input type="number" inputmode="decimal" placeholder="${S.profile.unit}" value="${s.w}" onfocus="this.select()" oninput="QL.sets[${j}].w=this.value"><input type="number" inputmode="numeric" placeholder="reps" value="${s.r}" onfocus="this.select()" oninput="QL.sets[${j}].r=this.value"><button class="ck" onclick="qlDel(${j})">✕</button></div>`).join('')}<button class="btn sm alt" style="margin-top:10px" onclick="qlAdd1()">+ Set</button>`}
+function qlAdd1(){const l=QL.sets[QL.sets.length-1]||{w:'',r:''};QL.sets.push({w:l.w,r:l.r});qlRender()}
+function qlDel(j){if(QL.sets.length>1){QL.sets.splice(j,1);qlRender()}}
+function qlSave(){const sets=QL.sets.filter(s=>+s.r>0).map(s=>({w:+s.w||0,r:+s.r}));if(!sets.length){toast('Enter reps first');return}
+ S.logs.push({date:new Date().toISOString(),day:-1,quick:true,name:'Quick log',dur:0,ex:[{n:QL.n,g:QL.g,sets}]});save();closeModal(true);toast('Saved to log ✓');render()}
+function qlToWorkout(){const sets=QL.sets.map(s=>({w:s.w,r:s.r,done:false})),e=mkEx({n:QL.n,g:QL.g,q:QL.q,sets:sets.length,reps:GOALS[S.profile.goal].r});e.sets=sets;S.active.ex.push(e);save();closeModal(true);toast('Added to workout ✓');render()}
+function detail(q,n,g){const x=find(q),l=last(n);QL={n,g:g||(EX.find(e=>e.n===n)||{}).g||'',q,sets:Array.from({length:3},(_,i)=>({w:l&&l[i]?l[i].w:(l?l[l.length-1].w:''),r:l&&l[i]?l[i].r:''}))};
  modal(`<h1>${n}</h1>${x?`<div class="anim ${x.images.length>1?'two':''}">${x.images.slice(0,2).map(i=>`<img src="${IMG+i}">`).join('')}</div>
- <div style="margin:12px 0">${[...x.primaryMuscles.map(m=>'🎯 '+m),...x.secondaryMuscles,x.equipment,x.level].filter(Boolean).map(m=>`<span class="chip">${m}</span>`).join('')}</div>
- ${l?`<div class="card">Last time: ${l.map(s=>fmt(s.w,s.r)).join(', ')}</div>`:''}<h2>How to</h2>${x.instructions.map((s,i)=>`<p class="sub"><b style="color:var(--tx)">${i+1}.</b> ${s}</p>`).join('')}`:`<p class="sub">Images load when you're online (the exercise library is fetched on first use).</p>`}<button class="btn alt" onclick="closeModal()">Close</button>`)}
+ <div style="margin:12px 0">${[...x.primaryMuscles.map(m=>'🎯 '+m),...x.secondaryMuscles,x.equipment,x.level].filter(Boolean).map(m=>`<span class="chip">${m}</span>`).join('')}</div>`:`<p class="sub">Images load when you're online.</p>`}
+ <h2>Log your sets</h2>${l?`<div class="sub">Last time: ${l.map(s=>fmt(s.w,s.r)).join(', ')}</div>`:''}<div class="card" id="ql"></div>
+ <button class="btn" onclick="qlSave()">Save to log</button>${S.active?`<button class="btn alt" onclick="qlToWorkout()">Add to current workout</button>`:''}
+ ${x?`<h2>How to</h2>${x.instructions.map((s,i)=>`<p class="sub"><b style="color:var(--tx)">${i+1}.</b> ${s}</p>`).join('')}`:''}<button class="btn alt" onclick="closeModal()">Close</button>`);qlRender()}
 let lockY=0,MS=[];const locked=()=>document.body.classList.contains('lk');
 function lock(){if(locked())return;lockY=scrollY;document.body.style.top=-lockY+'px';document.body.classList.add('lk')}
 function unlock(){if(!locked())return;document.body.classList.remove('lk');document.body.style.top='';scrollTo(0,lockY)}
@@ -229,7 +266,7 @@ function modal(h){const m=$('#md'),sh=m.querySelector('.sheet'),body=`<div class
 function closeModal(all,pop){const m=$('#md'),sh=m.querySelector('.sheet');if(!sh)return;
  if(!all&&MS.length){sh.innerHTML=MS.pop();if(pop)history.pushState({m:1},'');return}
  MS=[];m.innerHTML='';unlock();if(!pop&&history.state&&history.state.m)history.back()}
-function goBack(){if($('#md .sheet'))closeModal();else if(UI.tab!=='home'&&S.profile)go('home')}
+function goBack(){if($('#md .sheet'))closeModal();else if(UI.tab==='library'&&(LG||LQ)){LG=null;LQ='';render()}else if(UI.tab!=='home'&&S.profile)go('home')}
 let TS=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0],sh=e.target.closest&&e.target.closest('.sheet');TS={x:t.clientX,y:t.clientY,sh:!!sh&&sh.scrollTop===0}},{passive:true});
 document.addEventListener('touchend',e=>{if(!TS)return;const t=e.changedTouches[0],dx=t.clientX-TS.x,dy=t.clientY-TS.y;
@@ -250,8 +287,8 @@ function doAdd(k){const x=REG[k];S.active.ex.push(mkEx({n:x.n,g:x.g,q:x.q,sets:3
 // ---------- progress
 let PE='';
 function progress(){const names=[...new Set(S.logs.flatMap(l=>l.ex.map(e=>e.n)))];if(!PE||!names.includes(PE))PE=names[0]||'';
- const tv=S.logs.reduce((s,l)=>s+vol(l),0);const days=new Set(S.logs.map(l=>l.date.slice(0,10)));
- const cal=Array.from({length:28},(_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return `<i class="${days.has(d.toISOString().slice(0,10))?'on':''}"></i>`}).join('');
+ const tv=S.logs.reduce((s,l)=>s+vol(l),0);const days=new Set(S.logs.map(l=>lk(new Date(l.date))));
+ const cal=Array.from({length:28},(_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return `<i class="${days.has(lk(d))?'on':''}"></i>`}).join('');
  const pr={};S.logs.forEach(l=>l.ex.forEach(e=>e.sets.forEach(s=>{if(!pr[e.n]||s.w>pr[e.n].w)pr[e.n]=s})));
  setTimeout(drawChart,0);
  return `<h1>Progress</h1><div class="card row"><div class="stat"><b>${S.logs.length}</b><span>workouts</span></div><div class="stat"><b>${Math.round(tv/1000*10)/10}k</b><span>${S.profile.unit} lifted</span></div><div class="stat"><b>${Object.keys(pr).length}</b><span>exercises</span></div></div>
@@ -275,9 +312,18 @@ function settings(){const p=S.profile;
  <button class="btn alt" onclick="UI.draft={...S.profile};UI.step=0;S.profile=null;render()">Redo setup questions</button>
  <button class="btn alt" onclick="exp()">Export data (JSON)</button>
  <label class="btn alt" style="text-align:center">Import data (JSON)<input type="file" accept="application/json" hidden onchange="imp(this)"></label>
+ ${S.active?`<button class="btn alt" onclick="discard()">Discard workout in progress</button>`:''}
  <button class="btn alt" style="color:var(--bad)" onclick="if(confirm('Erase everything?')){localStorage.removeItem('ironlog');location.reload()}">Reset app</button>
  <p class="sub" style="margin-top:20px">Exercise images from the open-source <a class="lnk" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a> (public domain). Data is stored only on this device.</p>`}
+function discard(){if(confirm('Discard the workout in progress?')){S.active=null;save();wake(false);render()}}
 function exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ironlog.json';a.click()}
+function drawIcon(sz){const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d'),u=sz/100;
+ let g=x.createLinearGradient(0,0,sz,sz);g.addColorStop(0,'#2a1b6e');g.addColorStop(1,'#0b0d12');x.fillStyle=g;x.fillRect(0,0,sz,sz);
+ let r=x.createRadialGradient(sz*.5,sz*.45,0,sz*.5,sz*.45,sz*.6);r.addColorStop(0,'rgba(46,230,197,.38)');r.addColorStop(1,'rgba(46,230,197,0)');x.fillStyle=r;x.fillRect(0,0,sz,sz);
+ x.translate(sz/2,sz/2);x.rotate(-Math.PI/4);const gg=x.createLinearGradient(-42*u,0,42*u,0);gg.addColorStop(0,'#8b6dff');gg.addColorStop(1,'#2ee6c5');x.fillStyle=gg;x.shadowColor='rgba(124,92,255,.7)';x.shadowBlur=8*u;
+ const rr=(a,b,w,h,d)=>{x.beginPath();x.roundRect?x.roundRect(a*u,b*u,w*u,h*u,d*u):x.rect(a*u,b*u,w*u,h*u);x.fill()};
+ rr(-24,-4.5,48,9,3);rr(-35,-16,11,32,4);rr(24,-16,11,32,4);rr(-43,-10.5,7,21,3);rr(36,-10.5,7,21,3);return c.toDataURL('image/png')}
+try{const l=document.querySelector('link[rel=apple-touch-icon]');if(l)l.href=drawIcon(180)}catch(e){}
 if(S.active)wake(true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();
