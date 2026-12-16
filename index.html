@@ -30,8 +30,8 @@ h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.5px}h2{font-size:18px;margin
 .tabs button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
 .tabs button span{font-size:22px}.tabs button.on{color:var(--tx)}.tabs button.on span{filter:drop-shadow(0 0 8px var(--ac))}
 .row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
-.thumb{width:64px;height:64px;border-radius:14px;background:var(--card2) center/cover;flex:none;display:grid;place-items:center;font-size:26px;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb{width:84px;height:84px;border-radius:14px;background:#fff;flex:none;display:grid;place-items:center;font-size:30px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .chip{display:inline-block;background:var(--card2);color:var(--mut);border-radius:20px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
 .hero{background:var(--g);border-radius:24px;padding:20px;color:#07080c}.hero .sub{color:#0b1a1acc}
 .hero h1{margin:0}
@@ -45,15 +45,15 @@ input.s{width:100%;background:var(--card);border:1px solid #232739;border-radius
 @keyframes fd{from{opacity:0}}
 .sheet{background:var(--card);border-radius:26px 26px 0 0;width:100%;max-width:520px;margin:0 auto;max-height:88vh;overflow:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 24px)}
 .anim{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#fff}
-.anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:fl 1.6s steps(1) infinite}
-.anim img+img{animation-delay:.8s}
-@keyframes fl{0%{opacity:1}50%{opacity:0}}
-.anim img:first-child{animation-name:fl1}@keyframes fl1{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
-.anim img+img{animation-name:fl2}@keyframes fl2{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.anim.two img:first-child{animation:fl1 1.6s steps(1) infinite}.anim.two img+img{animation:fl2 1.6s steps(1) infinite}
+@keyframes fl1{0%{opacity:1}50%{opacity:0}100%{opacity:1}}@keyframes fl2{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 .timer{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 80px);max-width:488px;margin:0 auto;background:var(--g);color:#07080c;border-radius:18px;padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;z-index:30}
 .timer button{background:#0006;color:#fff;border:0;border-radius:10px;padding:6px 12px}
 .stat{flex:1;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal i{aspect-ratio:1;border-radius:8px;background:var(--card2)}.cal i.on{background:var(--g)}
+.rec{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;margin:7px 0;font-size:13px}.rec i{display:block;height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.rec i b{display:block;height:100%;background:var(--g);border-radius:9px}
+.up{color:var(--ac2);font-size:12px;margin-top:2px}
 select{background:var(--card2);color:var(--tx);border:1px solid #2a2f45;border-radius:12px;padding:10px;font-size:15px;width:100%}
 canvas{width:100%;height:180px}
 a.lnk{color:var(--ac2)}
@@ -80,6 +80,8 @@ const EX=[
 ['Plank','core','GDBR','plank'],['Crunch','core','GDBR','crunches'],['Hanging Leg Raise','core','GR','hanging leg raise'],['Russian Twist','core','GDBR','russian twist']
 ].map(([n,g,e,q])=>({n,g,e,q}));
 const ICON={chest:'🫁',shoulder:'🏋️',tri:'💪',back:'🦅',bi:'💪',quad:'🦵',post:'🍑',calf:'🦶',core:'🎯'};
+const GN={chest:'Chest',shoulder:'Shoulders',tri:'Triceps',back:'Back',bi:'Biceps',quad:'Quads',post:'Glutes/Hams',calf:'Calves',core:'Core'};
+const MG={chest:'chest',shoulders:'shoulder',triceps:'tri',lats:'back','middle back':'back','lower back':'back',traps:'back',biceps:'bi',quadriceps:'quad',hamstrings:'post',glutes:'post',calves:'calf',abdominals:'core'};
 const DAYS={
  Push:['chest','chest','shoulder','shoulder','tri','tri'],Pull:['back','back','back','bi','bi','core'],Legs:['quad','post','quad','post','calf','core'],
  Upper:['chest','back','shoulder','back','bi','tri'],Lower:['quad','post','quad','post','calf','core'],Full:['quad','chest','back','shoulder','post','core']};
@@ -88,27 +90,39 @@ const GOALS={muscle:{t:'Build muscle',s:3,r:'8-12'},strength:{t:'Gain strength',
 const EQ={G:['Full gym','Barbells, machines, cables'],D:['Home - dumbbells','Dumbbells (+ bench optional)'],B:['Home - bodyweight','No equipment'],R:['Home - bands + pull-up bar','Resistance bands & bar']};
 let S=JSON.parse(localStorage.getItem('ironlog')||'null')||{profile:null,plan:null,logs:[],active:null};
 let UI={tab:'home',step:0,draft:{goal:'muscle',days:4,mins:60,eq:'G',lvl:'intermediate',unit:'kg',avoid:''}};
-let DB=null,DBI={};
+let DB=null,DBI={},DBX=null,FC={};
+const REG=[],REGK={};const rg=x=>{let k=REGK[x.q];if(k===undefined){k=REG.push(x)-1;REGK[x.q]=k}return k};
+const dt=k=>detail(REG[k].q,REG[k].n);
 const save=()=>localStorage.setItem('ironlog',JSON.stringify(S));
-
 fetch(DBURL).then(r=>r.json()).then(j=>{DB=j;j.forEach(x=>DBI[x.name.toLowerCase()]=x);render()}).catch(()=>{});
-function find(q){if(!DB)return null;q=q.toLowerCase();if(DBI[q])return DBI[q];
- const w=q.split(/\s+/);let best=null;for(const x of DB){const n=x.name.toLowerCase();if(w.every(t=>n.includes(t))&&(!best||n.length<best.name.length))best=x}return best}
+function find(q){if(!DB)return null;q=q.toLowerCase();if(DBI[q])return DBI[q];if(q in FC)return FC[q];
+ const w=q.split(/\s+/);let best=null;for(const x of DB){const n=x.name.toLowerCase();if(w.every(t=>n.includes(t))&&(!best||n.length<best.name.length))best=x}return FC[q]=best}
 function img(q,i=0){const x=find(q);return x&&x.images[i]?IMG+x.images[i]:null}
 function thumb(e){const u=img(e.q);return `<div class="thumb">${u?`<img loading="lazy" src="${u}" onerror="this.replaceWith('${ICON[e.g]}')">`:ICON[e.g]}</div>`}
 
-function genPlan(p){
- const split=SPLITS[p.days],g=GOALS[p.goal];const avoid=p.avoid.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
- const n=p.mins>=60?6:p.mins>=45?5:4;
- const sets=p.lvl==='beginner'?Math.min(g.s,3):g.s;let used={};
- return split.map((t,di)=>{const ex=[];
-  DAYS[t].slice(0,n+ (t==='Full'?0:0)).forEach((grp,k)=>{
-   let pool=EX.filter(e=>e.g===grp&&e.e.includes(p.eq)&&!avoid.some(a=>e.n.toLowerCase().includes(a))&&!ex.find(x=>x.n===e.n));
-   if(!pool.length)return;const off=(di+Math.floor(di/2)+k)%pool.length;
-   const e=pool[off];ex.push({n:e.n,g:e.g,q:e.q,sets:grp==='core'||grp==='calf'?3:sets,reps:grp==='core'?'12-20':g.r})});
-  const names=[...new Set(ex.map(e=>e.g))];
-  return {name:t==='Full'?`Full Body ${'ABC'[di]||''}`:`${t}${split.filter(x=>x===t).length>1?' '+('AB'[split.slice(0,di).filter(x=>x===t).length]||''):''}`.trim(),ex}});
-}
+// ---------- exercise pool (curated + full database)
+function eqOK(raw,m,n){raw=raw||'';if(m==='G')return true;
+ if(m==='D')return raw==='dumbbell'||raw==='body only'||raw==='kettlebells';
+ if(m==='B')return raw==='body only'&&!/pull-?up|chin|hanging|inverted|muscle-up|rope|ring/i.test(n);
+ return raw==='bands'||raw==='body only'}
+const lvOK=(l,v)=>v==='beginner'?l==='beginner':v==='intermediate'?l!=='expert':true;
+function dbEx(){if(!DB)return[];if(!DBX)DBX=DB.filter(x=>x.category==='strength'&&MG[x.primaryMuscles[0]]&&x.equipment!=='foam roll').map(x=>({n:x.name,g:MG[x.primaryMuscles[0]],q:x.name.toLowerCase(),raw:x.equipment,lv:x.level,mech:x.mechanic}));return DBX}
+function pick(grp,c,p,taken,av){
+ const ok=e=>!taken.has(e.n.toLowerCase())&&!av.some(a=>e.n.toLowerCase().includes(a));
+ const cur=EX.filter(e=>e.g===grp&&e.e.includes(p.eq)&&ok(e));
+ const dbp=dbEx().filter(e=>e.g===grp&&eqOK(e.raw,p.eq,e.n)&&lvOK(e.lv,p.lvl)&&ok(e));
+ let a=(c===0&&cur.length&&(!dbp.length||Math.random()<.6))?cur:(dbp.length?dbp:cur);
+ if(c===0&&['chest','back','quad','post'].includes(grp)){const m=a.filter(e=>e.mech!=='isolation');if(m.length)a=m}
+ return a.length?a[Math.floor(Math.random()*a.length)]:null}
+function genDay(t,p,di,split){const g=GOALS[p.goal],av=p.avoid.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+ const n=p.mins>=60?6:p.mins>=45?5:4,sets=p.lvl==='beginner'?Math.min(g.s,3):g.s,ex=[],cnt={},taken=new Set();
+ DAYS[t].slice(0,n).forEach(grp=>{const c=cnt[grp]||0;cnt[grp]=c+1;const e=pick(grp,c,p,taken,av);if(!e)return;taken.add(e.n.toLowerCase());
+  const iso=['bi','tri','calf','core'].includes(grp);
+  ex.push({n:e.n,g:e.g,q:e.q,sets:iso?3:sets,reps:grp==='core'?'12-20':iso&&p.goal==='strength'?'8-12':g.r})});
+ const same=split.filter(x=>x===t).length,idx=split.slice(0,di).filter(x=>x===t).length;
+ return {t,name:t==='Full'?`Full Body ${'ABC'[di]||''}`.trim():`${t}${same>1?' '+'AB'[idx]:''}`,ex}}
+const genPlan=p=>{const sp=SPLITS[p.days];return sp.map((t,i)=>genDay(t,p,i,sp))};
+function regenDay(i){const sp=SPLITS[S.profile.days];S.plan[i]=genDay(S.plan[i].t||sp[i],S.profile,i,sp);save();render()}
 function last(name){for(let i=S.logs.length-1;i>=0;i--){const e=S.logs[i].ex.find(x=>x.n===name);if(e&&e.sets.length)return e.sets}return null}
 const fmt=(w,r)=>`${w}${S.profile.unit}×${r}`;
 
@@ -138,36 +152,46 @@ function nextStep(){if(UI.step<5){UI.step++;render();return}
 
 // ---------- home
 function nextDay(){const n=S.plan.length;const c=S.logs.length?S.logs[S.logs.length-1].day+1:0;return c%n}
+function recovery(){const t={};S.logs.forEach(l=>l.ex.forEach(e=>{const g=e.g||(EX.find(x=>x.n===e.n)||{}).g;if(g)t[g]=Math.max(t[g]||0,new Date(l.date).getTime())}));
+ return Object.keys(GN).map(g=>[g,t[g]?Math.min(100,Math.round((Date.now()-t[g])/36e5/72*100)):100])}
 function home(){const p=S.plan,nd=nextDay(),day=p[nd];const wk=weekCount();
  return `<div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Hey, let's train 👋</h1>
  <div class="hero"><div class="sub">UP NEXT · Day ${nd+1}</div><h1>${day.name}</h1><div class="sub">${day.ex.length} exercises · ~${S.profile.mins} min</div>
  <button class="btn" style="background:#07080c" onclick="startWorkout(${nd})">${S.active?'Resume workout':'Start workout'}</button></div>
  <div class="card row"><div class="stat"><b>${wk}/${S.profile.days}</b><span>this week</span></div><div class="stat"><b>${S.logs.length}</b><span>total workouts</span></div><div class="stat"><b>${streak()}</b><span>day streak</span></div></div>
+ <h2>Muscle recovery</h2><div class="card">${recovery().map(([g,v])=>`<div class="rec"><span>${GN[g]}</span><i><b style="width:${v}%"></b></i><span class="sub">${v}%</span></div>`).join('')}<div class="sub" style="margin-top:8px">Full bar = recovered (about 72h after training).</div></div>
  <h2>Your ${S.profile.days}-day plan</h2>
- ${p.map((d,i)=>`<div class="card" onclick="showDay(${i})"><div class="row sp"><h3>Day ${i+1} · ${d.name}</h3><button class="btn sm alt" onclick="event.stopPropagation();startWorkout(${i})">Start</button></div>
+ ${p.map((d,i)=>`<div class="card" onclick="showDay(${i})"><div class="row sp"><h3>Day ${i+1} · ${d.name}</h3><span><button class="btn sm alt" onclick="event.stopPropagation();regenDay(${i})">🔀</button> <button class="btn sm alt" onclick="event.stopPropagation();startWorkout(${i})">Start</button></span></div>
  <div style="margin-top:10px">${d.ex.map(e=>`<span class="chip">${e.n}</span>`).join('')}</div></div>`).join('')}`}
-function showDay(i){const d=S.plan[i];modal(`<h1>${d.name}</h1>${d.ex.map(e=>`<div class="row" style="margin:12px 0" onclick="detail('${e.q.replace(/'/g,"\\'")}','${e.n}')">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${e.sets} sets × ${e.reps}</div></div></div>`).join('')}`)}
+function showDay(i){const d=S.plan[i];modal(`<h1>${d.name}</h1>${d.ex.map(e=>`<div class="row" style="margin:12px 0" onclick="dt(${rg(e)})">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${e.sets} sets × ${e.reps}</div></div></div>`).join('')}<button class="btn alt" onclick="closeModal()">Close</button>`)}
 function weekCount(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return S.logs.filter(l=>new Date(l.date)>=d).length}
 function streak(){const ds=new Set(S.logs.map(l=>l.date.slice(0,10)));let n=0,d=new Date();if(!ds.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);
  while(ds.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
 
 // ---------- workout
-function startWorkout(di){if(!S.active||S.active.day!==di){S.active={day:di,start:Date.now(),ex:S.plan[di].ex.map(e=>{const l=last(e.n);return{...e,sets:Array.from({length:e.sets},(_,i)=>({w:l&&l[i]?l[i].w:(l?l[l.length-1].w:''),r:l&&l[i]?l[i].r:'',done:false}))}})};save()}
+function mkEx(e){const l=last(e.n),top=parseInt(String(e.reps).split('-').pop())||10,inc=S.profile.unit==='kg'?2.5:5;
+ const up=!!(l&&l.every(s=>s.r>=top&&s.w>0)),nw=up?+(Math.max(...l.map(s=>s.w))+inc).toFixed(1):0;
+ return{...e,up:up?nw:0,sets:Array.from({length:e.sets},(_,i)=>({w:up?nw:(l&&l[i]?l[i].w:(l?l[l.length-1].w:'')),r:up?'':(l&&l[i]?l[i].r:''),done:false}))}}
+function startWorkout(di){if(!S.active||S.active.day!==di){S.active={day:di,start:Date.now(),ex:S.plan[di].ex.map(mkEx)};save()}
  closeModal();go('workout')}
 function workout(){const a=S.active;if(!a)return `<h1>Workout</h1><div class="card"><p class="sub">No workout in progress. Pick a day to begin.</p>${S.plan.map((d,i)=>`<button class="btn alt" onclick="startWorkout(${i})">Day ${i+1} · ${d.name}</button>`).join('')}</div>`;
  const done=a.ex.reduce((s,e)=>s+e.sets.filter(x=>x.done).length,0),tot=a.ex.reduce((s,e)=>s+e.sets.length,0);
- return `<h1>${S.plan[a.day].name}</h1><div class="sub">${done}/${tot} sets done</div><div class="prog"><i style="width:${done/tot*100}%"></i></div>
- ${a.ex.map((e,i)=>{const l=last(e.n);return `<div class="card"><div class="row" onclick="detail('${e.q.replace(/'/g,"\\'")}','${e.n}')">${thumb(e)}<div style="flex:1"><h3>${e.n}</h3><div class="sub">Target ${e.sets} × ${e.reps}</div><div class="sub">${l?'Last: '+l.map(s=>fmt(s.w,s.r)).join(', '):'First time — pick a light weight'}</div></div></div>
+ return `<h1>${S.plan[a.day].name}</h1><div class="sub">${done}/${tot} sets done</div><div class="prog"><i style="width:${tot?done/tot*100:0}%"></i></div>
+ ${a.ex.map((e,i)=>{const l=last(e.n);return `<div class="card"><div class="row" onclick="dt(${rg(e)})">${thumb(e)}<div style="flex:1"><h3>${e.n}</h3><div class="sub">Target ${e.sets} × ${e.reps}</div><div class="sub">${l?'Last: '+l.map(s=>fmt(s.w,s.r)).join(', '):'First time — pick a light weight'}</div>${e.up?`<div class="up">↑ Time to go up: try ${e.up}${S.profile.unit}</div>`:''}</div></div>
  <div class="hd"><span>SET</span><span>${S.profile.unit.toUpperCase()}</span><span>REPS</span><span></span></div>
- ${e.sets.map((s,j)=>`<div class="set"><span class="n">${j+1}</span><input type="number" inputmode="decimal" value="${s.w}" onchange="upd(${i},${j},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" placeholder="${e.reps.split('-')[0]}" onchange="upd(${i},${j},'r',this.value)"><button class="ck ${s.done?'on':''}" onclick="chk(${i},${j})">✓</button></div>`).join('')}
+ ${e.sets.map((s,j)=>`<div class="set"><span class="n">${j+1}</span><input type="number" inputmode="decimal" value="${s.w}" onchange="upd(${i},${j},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" placeholder="${String(e.reps).split('-')[0]}" onchange="upd(${i},${j},'r',this.value)"><button class="ck ${s.done?'on':''}" onclick="chk(${i},${j})">✓</button></div>`).join('')}
  <div class="row" style="margin-top:10px"><button class="btn sm alt" onclick="addSet(${i})">+ Set</button><button class="btn sm alt" onclick="swap(${i})">Swap exercise</button></div></div>`}).join('')}
  <button class="btn" onclick="finish()">Finish workout</button><button class="btn alt" onclick="if(confirm('Discard this workout?')){S.active=null;save();render()}">Discard</button>`}
 function upd(i,j,k,v){S.active.ex[i].sets[j][k]=v;save()}
 function chk(i,j){const s=S.active.ex[i].sets[j];if(!s.r){s.r=parseInt(S.active.ex[i].reps)||8}s.done=!s.done;save();render();if(s.done)rest(90)}
 function addSet(i){const s=S.active.ex[i].sets;const l=s[s.length-1]||{w:'',r:''};s.push({w:l.w,r:l.r,done:false});save();render()}
-function swap(i){const e=S.active.ex[i];const pool=EX.filter(x=>x.g===e.g&&x.e.includes(S.profile.eq)&&!S.active.ex.find(y=>y.n===x.n));
- if(!pool.length){alert('No alternatives for your equipment.');return}const n=pool[0];Object.assign(e,{n:n.n,q:n.q});const l=last(n.n);e.sets.forEach(s=>{s.w=l?l[0].w:'';s.r='';s.done=false});save();render()}
-function finish(){const a=S.active,ex=a.ex.map(e=>({n:e.n,sets:e.sets.filter(s=>s.done&&+s.r>0).map(s=>({w:+s.w||0,r:+s.r}))})).filter(e=>e.sets.length);
+let SW={i:0,q:''};
+function swap(i){SW={i,q:''};modal(`<h1>Swap exercise</h1><input class="s" placeholder="Search" oninput="SW.q=this.value;$('#swl').innerHTML=swapItems()"><div id="swl">${swapItems()}</div><button class="btn alt" onclick="closeModal()">Cancel</button>`)}
+function swapItems(){const e=S.active.ex[SW.i],have=new Set(S.active.ex.map(x=>x.n)),seen=new Set(),q=SW.q.toLowerCase();
+ const l=[...EX.filter(x=>x.g===e.g&&x.e.includes(S.profile.eq)),...dbEx().filter(x=>x.g===e.g&&eqOK(x.raw,S.profile.eq,x.n))].filter(x=>{const k=x.n.toLowerCase();if(seen.has(k)||have.has(x.n)||!k.includes(q))return false;seen.add(k);return true}).slice(0,40);
+ return l.map(x=>`<div class="row" style="margin:12px 0" onclick="doSwap(${rg(x)})">${thumb(x)}<div><h3>${x.n}</h3><div class="sub">${GN[x.g]}</div></div></div>`).join('')||'<p class="sub">No matches.</p>'}
+function doSwap(k){const x=REG[k],e=S.active.ex[SW.i];const n=mkEx({n:x.n,g:x.g,q:x.q,sets:e.sets.length,reps:e.reps});S.active.ex[SW.i]=n;save();closeModal();render()}
+function finish(){const a=S.active,ex=a.ex.map(e=>({n:e.n,g:e.g,sets:e.sets.filter(s=>s.done&&+s.r>0).map(s=>({w:+s.w||0,r:+s.r}))})).filter(e=>e.sets.length);
  if(!ex.length){alert('Complete at least one set first.');return}
  const prs=[];ex.forEach(e=>{const prev=Math.max(0,...S.logs.flatMap(l=>l.ex.filter(x=>x.n===e.n).flatMap(x=>x.sets.map(s=>s.w))));const m=Math.max(...e.sets.map(s=>s.w));if(m>prev&&prev>0)prs.push(e.n+' '+m+S.profile.unit)});
  S.logs.push({date:new Date().toISOString(),day:a.day,name:S.plan[a.day].name,dur:Math.round((Date.now()-a.start)/60000),ex});S.active=null;save();stopRest();
@@ -177,16 +201,17 @@ let rt=null;function rest(sec){stopRest();let t=sec;const draw=()=>$('#tm').inne
  window.t_add=()=>{t+=15;draw()};draw();rt=setInterval(()=>{t--;if(t<=0){stopRest();navigator.vibrate&&navigator.vibrate(300)}else draw()},1000)}
 function stopRest(){clearInterval(rt);$('#tm').innerHTML=''}
 
-// ---------- library
-let LQ='',LG='all';
+// ---------- library (curated + full database)
+let LQ='',LG='all',LE=true,LN=40;
+function libAll(){const seen=new Set(),out=[];[...EX,...dbEx()].forEach(e=>{const k=e.n.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(e)});return out}
+function libFilter(){const q=LQ.toLowerCase();return libAll().filter(e=>(LG==='all'||e.g===LG)&&e.n.toLowerCase().includes(q)&&(!LE||(e.e?e.e.includes(S.profile.eq):eqOK(e.raw,S.profile.eq,e.n))))}
 function library(){const gs=['all',...Object.keys(ICON)];
- const list=EX.filter(e=>(LG==='all'||e.g===LG)&&e.n.toLowerCase().includes(LQ.toLowerCase())&&e.e.includes(S.profile.eq));
- return `<h1>Exercises</h1><div class="sub">Showing moves for: ${EQ[S.profile.eq][0]}</div><input class="s" style="margin-top:12px" placeholder="Search exercises" value="${LQ}" oninput="LQ=this.value;libList()">
- <div style="margin:12px 0;overflow:auto;white-space:nowrap">${gs.map(g=>`<button class="chip" style="border:0;${LG===g?'background:var(--ac);color:#fff':''}" onclick="LG='${g}';render()">${g}</button>`).join('')}</div><div id="ll">${libItems(list)}</div>`}
-const libItems=l=>l.map(e=>`<div class="card row" onclick="detail('${e.q.replace(/'/g,"\\'")}','${e.n}')">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${e.g}</div></div></div>`).join('')||'<p class="sub">No matches.</p>';
-function libList(){$('#ll').innerHTML=libItems(EX.filter(e=>(LG==='all'||e.g===LG)&&e.n.toLowerCase().includes(LQ.toLowerCase())&&e.e.includes(S.profile.eq)))}
+ return `<h1>Exercises</h1><div class="sub">${DB?'Full library':'Loading full library…'}</div><input class="s" style="margin-top:12px" placeholder="Search exercises" value="${LQ}" oninput="LQ=this.value;LN=40;libList()">
+ <div style="margin:12px 0;overflow:auto;white-space:nowrap"><button class="chip" style="border:0;${LE?'background:var(--ok);color:#06150f':''}" onclick="LE=!LE;LN=40;render()">My equipment</button>${gs.map(g=>`<button class="chip" style="border:0;${LG===g?'background:var(--ac);color:#fff':''}" onclick="LG='${g}';LN=40;render()">${GN[g]||g}</button>`).join('')}</div><div id="ll">${libItems()}</div>`}
+function libItems(){const l=libFilter();return l.slice(0,LN).map(e=>`<div class="card row" onclick="dt(${rg(e)})">${thumb(e)}<div><h3>${e.n}</h3><div class="sub">${GN[e.g]}</div></div></div>`).join('')+(l.length>LN?`<button class="btn alt" onclick="LN+=40;libList()">Show more (${l.length-LN} left)</button>`:'')||'<p class="sub">No matches.</p>'}
+function libList(){$('#ll').innerHTML=libItems()}
 function detail(q,n){const x=find(q);const l=last(n);
- modal(`<h1>${n}</h1>${x?`<div class="anim">${x.images.slice(0,2).map(i=>`<img src="${IMG+i}">`).join('')}</div>
+ modal(`<h1>${n}</h1>${x?`<div class="anim ${x.images.length>1?'two':''}">${x.images.slice(0,2).map(i=>`<img src="${IMG+i}">`).join('')}</div>
  <div style="margin:12px 0">${[...x.primaryMuscles.map(m=>'🎯 '+m),...x.secondaryMuscles,x.equipment,x.level].filter(Boolean).map(m=>`<span class="chip">${m}</span>`).join('')}</div>
  ${l?`<div class="card">Last time: ${l.map(s=>fmt(s.w,s.r)).join(', ')}</div>`:''}<h2>How to</h2>${x.instructions.map((s,i)=>`<p class="sub"><b style="color:var(--tx)">${i+1}.</b> ${s}</p>`).join('')}`:`<p class="sub">Images load when you're online (the exercise library is fetched on first use).</p>`}<button class="btn alt" onclick="closeModal()">Close</button>`)}
 function modal(h){$('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${h}</div></div>`}
@@ -213,6 +238,7 @@ function drawChart(){const c=$('#ch');if(!c)return;const pts=S.logs.map(l=>{cons
 // ---------- settings
 function settings(){const p=S.profile;
  return `<h1>Your plan</h1><div class="card"><div class="sub">Goal</div><h3>${GOALS[p.goal].t}</h3><br><div class="sub">Schedule</div><h3>${p.days} days · ${p.mins} min · ${p.lvl}</h3><br><div class="sub">Equipment</div><h3>${EQ[p.eq][0]}</h3></div>
+ <button class="btn" onclick="S.plan=genPlan(S.profile);S.active=null;save();go('home')">🔀 Shuffle whole plan</button>
  <h2>Quick switch equipment</h2><div class="opts two">${Object.entries(EQ).map(([k,[t]])=>`<button class="opt ${p.eq===k?'sel':''}" onclick="S.profile.eq='${k}';S.plan=genPlan(S.profile);S.active=null;save();render()">${t}</button>`).join('')}</div>
  <h2>Units</h2><div class="opts two">${['kg','lb'].map(u=>`<button class="opt ${p.unit===u?'sel':''}" onclick="S.profile.unit='${u}';save();render()">${u}</button>`).join('')}</div>
  <button class="btn alt" onclick="UI.draft={...S.profile};UI.step=0;S.profile=null;render()">Redo setup questions</button>
