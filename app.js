@@ -23,7 +23,7 @@ const EX = [
   ['Barbell Curl','bi','G','barbell curl'],['Dumbbell Curl','bi','GD','dumbbell bicep curl'],['Hammer Curl','bi','GD','hammer curls'],['Chin-Up','bi','GR','chin-up'],
   ['Barbell Squat','quad','G','barbell squat'],['Leg Press','quad','G','leg press'],['Goblet Squat','quad','D','goblet squat'],['Split Squat','quad','GDBR','split squat'],
   ['Bodyweight Squat','quad','BR','bodyweight squat'],['Walking Lunge','quad','GDBR','bodyweight walking lunge'],['Leg Extension','quad','G','leg extensions'],
-  ['Romanian Deadlift','post','GD','romanian deadlift'],['Lying Leg Curl','post','G','lying leg curls'],['Glute Bridge','post','GDBR','glute bridge'],['Hip Thrust','post','G','barbell hip thrust'],['Single-Leg Deadlift','post','BR','kettlebell one-legged deadlift'],
+  ['Romanian Deadlift','post','GD','romanian deadlift'],['Lying Leg Curl','post','G','lying leg curls'],['Glute Bridge','post','GDBR','glute bridge'],['Hip Thrust','post','G','barbell hip thrust'],['SingleLeg Deadlift','post','BR','kettlebell one-legged deadlift'],
   ['Standing Calf Raise','calf','GDBR','standing calf raises'],['Seated Calf Raise','calf','G','seated calf raise'],
   ['Plank','core','GDBR','plank'],['Crunch','core','GDBR','crunches'],['Hanging Leg Raise','core','GR','hanging leg raise'],['Russian Twist','core','GDBR','russian twist']
 ].map(([n, g, e, q]) => ({ n, g, e, q }));
@@ -208,7 +208,7 @@ function onboard() {
   const d = UI.draft, st = UI.step, N = 6;
   const opt = (k, v, t, s = '') => `<button class="opt ${d[k] === v ? 'sel' : ''}" onclick="UI.draft.${k}=${typeof v === 'string' ? `'${v}'` : v};render()">${t}${s ? `<small>${s}</small>` : ''}</button>`;
   const S_ = [
-    ['What\'s your primary goal?', `<div class="opts">${Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.t)).join('')}</div>`],
+    ["What's your primary goal?", `<div class="opts">${Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.t)).join('')}</div>`],
     ['How many days a week?', `<div class="opts two">${[2,3,4,5,6].map(n => opt('days', n, n + ' days', { 2:'Full body', 3:'Full body', 4:'Upper / Lower', 5:'PPL + U/L', 6:'Push Pull Legs x2' }[n])).join('')}</div>`],
     ['Session duration?', `<div class="opts two">${[[30,'30 min'],[45,'45 min'],[60,'60 min'],[90,'75+ min']].map(([m, t]) => opt('mins', m, t)).join('')}</div>`],
     ['Equipment available?', `<div class="opts">${Object.entries(EQ).map(([k, [t, s]]) => opt('eq', k, t, s)).join('')}</div>`],
