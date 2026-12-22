@@ -74,7 +74,7 @@ S.logs = Array.isArray(S.logs) ? S.logs : [];
 let UI = {
   tab: 'home',
   step: 0,
-  selDayOffset: 0,
+  selDayOffset: (new Date().getDay() + 6) % 7,
   draft: { goal:'muscle', days:4, mins:60, eq:'G', lvl:'intermediate', unit:'lb', avoid:'' }
 };
 
