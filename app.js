@@ -327,9 +327,18 @@ function home() {
 
       <!-- Sticky Start Workout Button -->
       <div class="sticky-cta">
-        <button class="btn" onclick="startWorkout(${planIdx})">
-          ${S.active && S.active.day === planIdx ? 'RESUME WORKOUT' : 'START WORKOUT'}
-        </button>
+        ${S.active && S.active.day === planIdx ? `
+          <button class="btn" onclick="startWorkout(${planIdx})">RESUME WORKOUT</button>
+        ` : doneDates.has(lk(new Date(new Date(mon).setDate(mon.getDate() + UI.selDayOffset)))) ? `
+          <button class="btn" style="background:#2ee6a0;color:#0c0d12" onclick="showLogHighlights('${lk(new Date(new Date(mon).setDate(mon.getDate() + UI.selDayOffset)))}')">
+            ✓ WORKOUT COMPLETED · SEE HIGHLIGHTS
+          </button>
+          <button class="btn sm alt" style="margin-top:6px;width:100%;border-radius:9999px" onclick="startWorkout(${planIdx})">
+            Redo Workout
+          </button>
+        ` : `
+          <button class="btn" onclick="startWorkout(${planIdx})">START WORKOUT</button>
+        `}
       </div>
     `}
   `;
@@ -673,12 +682,21 @@ function logAllSets(exI) {
 // ---------- Option 3: Workout Completion & Highlights Summary Screen (Video 1)
 function finish() {
   const a = S.active;
-  const ex = a.ex.map(e => ({
+  if (!a) { go('home'); return; }
+
+  // Collect completed sets or confirm logging
+  let ex = a.ex.map(e => ({
     n: e.n, g: e.g,
     sets: e.sets.filter(s => s.done && +s.r > 0).map(s => ({ w: +s.w || 0, r: +s.r }))
   })).filter(e => e.sets.length);
 
-  if (!ex.length) { alert('Complete at least one set first.'); return; }
+  if (!ex.length) {
+    if (!confirm('Finish and log all planned sets for this workout?')) return;
+    ex = a.ex.map(e => ({
+      n: e.n, g: e.g,
+      sets: e.sets.map(s => ({ w: +s.w || (e.targetWeight || 25), r: +(s.r || parseInt(e.reps) || 10) }))
+    }));
+  }
 
   const prs = [];
   ex.forEach(e => {
@@ -691,9 +709,10 @@ function finish() {
   const newLog = {
     date: new Date().toISOString(),
     day: a.day,
-    name: S.plan[a.day].name,
+    name: S.plan[a.day] ? S.plan[a.day].name : 'Workout',
     dur,
-    ex
+    ex,
+    prs
   };
 
   S.logs.push(newLog);
@@ -701,43 +720,69 @@ function finish() {
   save();
   wake(false);
 
-  const totalCalories = Math.round(dur * 5.5);
-  const totalVol = Math.round(vol(newLog));
+  // Navigate to home and open full highlights
+  go('home');
+  showLogHighlights(newLog);
+}
+
+function showLogHighlights(logOrKey) {
+  let l = null;
+  if (typeof logOrKey === 'object' && logOrKey) {
+    l = logOrKey;
+  } else if (typeof logOrKey === 'string') {
+    l = S.logs.slice().reverse().find(x => lk(new Date(x.date)) === logOrKey) || S.logs[S.logs.length - 1];
+  } else {
+    l = S.logs[S.logs.length - 1];
+  }
+
+  if (!l) {
+    toast('No completed workout found.');
+    return;
+  }
+
+  const dur = l.dur || 45;
+  const cals = Math.round(dur * 5.5);
+  const totalV = Math.round(vol(l));
+  const prs = l.prs || [];
 
   modal(`
     <div class="summary-modal">
       <div class="phase-label">Week 1/5 · Foundations</div>
-      <h1 style="margin:4px 0 12px">Workout Completed 🎉</h1>
+      <h1 style="margin:4px 0 6px">Workout Highlights 🏆</h1>
+      <div class="sub" style="margin-bottom:14px">${l.name} · ${new Date(l.date).toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric' })}</div>
+
       <div class="metric-pills" style="margin-bottom:18px">
-        <span class="pill-badge">⚡ ${ex.length} Exercises</span>
+        <span class="pill-badge">⚡ ${l.ex.length} Exercises</span>
         <span class="pill-badge">⏱ ${dur} Min</span>
-        <span class="pill-badge">🔥 ${totalCalories} Cal</span>
+        <span class="pill-badge">🔥 ${cals} Cal</span>
+        <span class="pill-badge">🏋️ ${totalV.toLocaleString()} ${S.profile.unit}</span>
       </div>
 
-      <div class="card" style="text-align:left">
-        ${ex.map(e => `
+      ${prs.length ? `
+        <div class="card" style="background:rgba(255,214,0,0.1);border-color:var(--yellow);margin:12px 0;text-align:left">
+          <b style="color:var(--yellow);font-size:14px">🏆 Personal Records Smashed!</b>
+          <div class="sub" style="margin-top:4px;color:var(--tx)">${prs.join(' • ')}</div>
+        </div>
+      ` : ''}
+
+      <div class="card" style="text-align:left;margin-top:12px">
+        <h3 style="margin-bottom:8px">Exercise Breakdown</h3>
+        ${l.ex.map(e => `
           <div class="summary-ex-row">
             <div>
               <b>${e.n}</b>
-              <div class="sub">${e.sets.map(s => `${s.w} × ${s.r}`).join(' | ')}</div>
+              <div class="sub">${e.sets.map(s => `${s.w}${S.profile.unit} × ${s.r}`).join(' | ')}</div>
             </div>
             <span>${ICON[e.g] || '🏋️'}</span>
           </div>
         `).join('')}
       </div>
 
-      ${prs.length ? `
-        <div class="card" style="background:#ffd60015;border-color:var(--yellow)">
-          <b style="color:var(--yellow)">🏆 New PRs Earned!</b>
-          <div class="sub" style="margin-top:4px">${prs.join(', ')}</div>
-        </div>
-      ` : ''}
-
       <button class="btn" style="background:var(--yellow);color:#0c0d12;margin-top:16px" onclick="closeModal(true);go('home')">
-        SEE HIGHLIGHTS
+        DONE
       </button>
-      <button class="btn alt sm" style="margin-top:10px" onclick="closeModal(true);startWorkout(${a.day})">
-        Redo Workout
+      <button class="btn alt sm" style="margin-top:10px" onclick="closeModal(true);startWorkout(${l.day || 0})">
+        Redo This Workout
       </button>
     </div>
   `);
@@ -807,22 +852,43 @@ let lockY = 0, MS = [];
 const locked = () => document.body.classList.contains('lk');
 function lock() { if (locked()) return; lockY = window.scrollY; document.body.style.top = -lockY + 'px'; document.body.classList.add('lk'); }
 function unlock() { if (!locked()) return; document.body.classList.remove('lk'); document.body.style.top = ''; window.scrollTo(0, lockY); }
+
+window.addEventListener('popstate', () => {
+  const m = $('#md');
+  if (m && m.querySelector('.sheet')) {
+    closeModal(true, true);
+  }
+});
+
 function modal(h) {
-  const m = $('#md'), sh = m.querySelector('.sheet');
+  const m = $('#md'), sh = m ? m.querySelector('.sheet') : null;
   const body = `<div class="grab"></div><button class="x" onclick="closeModal()">✕</button>${h}`;
-  if (sh) { MS.push(sh.innerHTML); sh.innerHTML = body; sh.scrollTop = 0; }
-  else {
+  if (sh) {
+    MS.push(sh.innerHTML);
+    sh.innerHTML = body;
+    sh.scrollTop = 0;
+  } else if (m) {
     lock();
-    history.pushState({ m: 1 }, '');
+    try { history.pushState({ m: 1 }, ''); } catch (e) {}
     m.innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${body}</div></div>`;
   }
 }
-function closeModal(all, pop) {
-  const m = $('#md'), sh = m.querySelector('.sheet');
+
+function closeModal(all, fromPop) {
+  const m = $('#md'), sh = m ? m.querySelector('.sheet') : null;
   if (!sh) return;
-  if (!all && MS.length) { sh.innerHTML = MS.pop(); if (pop) history.pushState({ m: 1 }, ''); return; }
-  MS = []; m.innerHTML = ''; unlock();
-  if (!pop && history.state && history.state.m) history.back();
+  if (!all && MS.length) {
+    sh.innerHTML = MS.pop();
+    return;
+  }
+  MS = [];
+  m.innerHTML = '';
+  unlock();
+  if (!fromPop) {
+    if (history.state && history.state.m) {
+      try { history.back(); } catch (e) {}
+    }
+  }
 }
 
 // Progress Tab
