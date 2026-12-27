@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IronLog – Import routines</title>
+<style>
+body{margin:0;background:#0c0d12;color:#f3f5fa;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
+.sub{color:#8e95a5;font-size:13px}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2b3047;background:#151824;color:#fff;font-size:15px;margin-bottom:10px;font-family:inherit}
+textarea{min-height:300px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button{padding:12px 18px;border:0;border-radius:9999px;background:#ffd600;color:#0c0d12;font-weight:800;font-size:14px;cursor:pointer;margin-right:8px}
+button.alt{background:#1e2230;color:#fff;border:1px solid #2b3145}
+.card{background:#151824;border:1px solid #232738;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.msg{font-size:14px;margin:10px 0;min-height:20px}.err{color:#ff6b7f}.ok{color:#2ee6a0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>IronLog routines</h1>
+<div class="sub" id="who">Sign in with the account that will use the routine.</div>
+
+<div id="login">
+  <h2>Sign in</h2>
+  <input id="e" type="email" placeholder="Email" autocomplete="email">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="si">Sign in</button><button class="alt" id="su">Create account</button>
+  <div class="msg err" id="lm"></div>
+</div>
+
+<div id="main" class="hide">
+  <h2>Add a routine</h2>
+  <div class="sub">Paste the routine JSON you got from Perplexity.</div>
+  <input id="nm" placeholder="Routine name (optional, defaults to the name in the JSON)">
+  <textarea id="js" placeholder='{ "name": "Hypertrophy – Jan", "daysPerWeek": 4, "days": [ ... ] }'></textarea>
+  <button id="save">Validate &amp; save</button><button class="alt" id="out">Sign out</button>
+  <div class="msg" id="m"></div>
+  <h2>Saved routines</h2>
+  <div id="list"></div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const app = initializeApp({ apiKey: "AIzaSyBex_XHaHiOmvQr6ddCMKhdR8Na51ijjv0", authDomain: "ironlog-1a1e4.firebaseapp.com", projectId: "ironlog-1a1e4", storageBucket: "ironlog-1a1e4.firebasestorage.app", messagingSenderId: "960898975341", appId: "1:960898975341:web:9d9a2b303d15f35b636164" });
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const GROUPS = ['chest','shoulder','tri','back','bi','quad','post','calf','core'];
+let user = null, saved = {};
+
+const msg = (t, ok) => { $('m').textContent = t; $('m').className = 'msg ' + (ok ? 'ok' : 'err'); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function validate(r) {
+  const errs = [];
+  if (!r || typeof r !== 'object') return ['Not a JSON object.'];
+  if (!Array.isArray(r.days) || !r.days.length) return ['"days" must be a non-empty list.'];
+  if (r.days.length > 7) errs.push('More than 7 training days.');
+  r.days.forEach((d, i) => {
+    if (!Array.isArray(d.exercises) || !d.exercises.length) { errs.push('Day ' + (i + 1) + ' has no exercises.'); return; }
+    d.exercises.forEach((e, j) => {
+      const w = 'Day ' + (i + 1) + ', exercise ' + (j + 1);
+      if (!e.name) errs.push(w + ': missing name.');
+      if (!(+e.sets > 0)) errs.push(w + ': "sets" must be a number.');
+      if (e.reps === undefined || e.reps === '') errs.push(w + ': missing reps.');
+      if (e.group && !GROUPS.includes(e.group)) errs.push(w + ': group "' + e.group + '" not one of ' + GROUPS.join(', ') + '.');
+    });
+  });
+  return errs;
+}
+
+async function refresh() {
+  const qs = await getDocs(collection(db, 'users', user.uid, 'routines'));
+  saved = {}; const rows = [];
+  qs.forEach(d => { const v = d.data(); saved[d.id] = v; rows.push([d.id, v]); });
+  rows.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+  $('list').innerHTML = rows.length ? rows.map(([id, v]) => {
+    let n = '';
+    try { const d = JSON.parse(v.data); n = d.days.length + ' days/week'; } catch (e) {}
+    return '<div class="card"><div><b>' + esc(v.name) + '</b><div class="sub">' + n + '</div></div><button class="alt" data-del="' + id + '">Delete</button></div>';
+  }).join('') : '<div class="sub">Nothing saved yet.</div>';
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this routine?')) return;
+    await deleteDoc(doc(db, 'users', user.uid, 'routines', b.dataset.del)); refresh();
+  });
+}
+
+$('save').onclick = async () => {
+  let r;
+  try { r = JSON.parse($('js').value); } catch (e) { return msg('That is not valid JSON: ' + e.message); }
+  const errs = validate(r);
+  if (errs.length) return msg(errs.slice(0, 6).join(' '));
+  const name = ($('nm').value.trim() || r.name || '').trim();
+  if (!name) return msg('Give the routine a name.');
+  r.name = name;
+  const payload = { name, data: JSON.stringify(r), createdAt: Date.now() };
+  const dup = Object.entries(saved).find(([, v]) => v.name === name);
+  try {
+    if (dup) {
+      if (!confirm('A routine named "' + name + '" exists. Replace it?')) return;
+      await setDoc(doc(db, 'users', user.uid, 'routines', dup[0]), payload);
+    } else {
+      await addDoc(collection(db, 'users', user.uid, 'routines'), payload);
+    }
+    msg('Saved "' + name + '". Open the app and tap the routines button.', true);
+    $('js').value = ''; $('nm').value = ''; refresh();
+  } catch (e) { msg('Could not save: ' + e.message); }
+};
+
+const lerr = e => { $('lm').textContent = /invalid-credential|wrong-password|user-not-found/.test(e.code) ? 'Wrong email or password.' : /email-already/.test(e.code) ? 'Account exists. Use Sign in.' : /weak-password/.test(e.code) ? 'Password needs 6+ characters.' : e.message; };
+$('si').onclick = () => signInWithEmailAndPassword(auth, $('e').value.trim(), $('p').value).catch(lerr);
+$('su').onclick = () => createUserWithEmailAndPassword(auth, $('e').value.trim(), $('p').value).catch(lerr);
+$('out').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  $('login').classList.toggle('hide', !!u);
+  $('main').classList.toggle('hide', !u);
+  $('who').textContent = u ? 'Signed in as ' + u.email : 'Sign in with the account that will use the routine.';
+  if (u) refresh();
+});
+</script>
+</body>
+</html>
