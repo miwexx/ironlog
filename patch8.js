@@ -1,4 +1,72 @@
 (function () {
+  // 1. Expand progression block system to 8 Weeks
+  window.BLOCKS = [
+    {
+      week: 1,
+      name: 'Foundations',
+      title: 'Week 1 - Foundations',
+      color: '#3a86ff',
+      mult: 1.00,
+      desc: 'Start with controlled working weights to establish technical baselines and prepare muscles for progressive load.'
+    },
+    {
+      week: 2,
+      name: 'Load',
+      title: 'Week 2 - Load',
+      color: '#00b4d8',
+      mult: 1.04,
+      desc: 'Increase load by 3-5% or add reps while keeping clean form across all working sets.'
+    },
+    {
+      week: 3,
+      name: 'Progression',
+      title: 'Week 3 - Progression',
+      color: '#ffd600',
+      mult: 1.08,
+      desc: 'Build training volume and drive progressive overload based on your previous week’s weights.'
+    },
+    {
+      week: 4,
+      name: 'Load+',
+      title: 'Week 4 - Load+',
+      color: '#ffa000',
+      mult: 1.12,
+      desc: 'Drive training intensity upward with challenging working sets to maximize mechanical tension.'
+    },
+    {
+      week: 5,
+      name: 'Consolidate',
+      title: 'Week 5 - Consolidate',
+      color: '#ff8500',
+      mult: 1.15,
+      desc: 'Lock in weight gains and refine execution at higher training loads.'
+    },
+    {
+      week: 6,
+      name: 'Overload',
+      title: 'Week 6 - Overload',
+      color: '#ff6b4a',
+      mult: 1.18,
+      desc: 'Step up resistance to push past plateaus and stimulate hypertrophy.'
+    },
+    {
+      week: 7,
+      name: 'Pre-Peak',
+      title: 'Week 7 - Pre-Peak',
+      color: '#ff4d6d',
+      mult: 1.22,
+      desc: 'Approach top working loads and test strength thresholds ahead of your final peak testing week.'
+    },
+    {
+      week: 8,
+      name: 'Peak',
+      title: 'Week 8 - Peak',
+      color: '#ff1443',
+      mult: 1.25,
+      desc: 'Hit peak performance, test your progression limits, and set new personal records across primary lifts.'
+    }
+  ];
+
   var css = '#ilprev{position:fixed;inset:0;z-index:9999;background:#0c0d12;color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}' +
     '#ilprev .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;position:sticky;top:0;background:#0c0d12;padding:6px 0;z-index:2}' +
     '#ilprev .btn-x{background:#1a1d27;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;line-height:1}' +
@@ -23,23 +91,13 @@
       img: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80',
       daysList: [
         {
-          name: 'Upper Body',
+          name: 'Push',
           ex: [
-            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 4, reps: '6-8' },
-            { n: 'Seated Dumbbell Overhead Press', g: 'shoulder', sets: 4, reps: '10-12' },
-            { n: 'Selector Chest Press Machine', g: 'chest', sets: 4, reps: '8-10' },
-            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 3, reps: '8-10' },
-            { n: 'Dumbbell Preacher Curl', g: 'bi', sets: 3, reps: '10-12' }
-          ]
-        },
-        {
-          name: 'Lower Body',
-          ex: [
-            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
-            { n: 'Leg Press Selector Machine', g: 'quad', sets: 3, reps: '8-10' },
-            { n: 'Seated Single Leg Curl Machine', g: 'post', sets: 4, reps: '8-10' },
-            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 3, reps: '6-8' },
-            { n: 'Side Plank', g: 'core', sets: 3, reps: '60 sec' }
+            { n: 'Dumbbell Bench Press', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Low Cable Fly', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Seated Dumbbell Lateral Raise', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' },
+            { n: 'Seated Dumbbell Overhead Tricep Extensions', g: 'tri', sets: 3, reps: '6-8' }
           ]
         },
         {
@@ -53,23 +111,33 @@
           ]
         },
         {
-          name: 'Push',
+          name: 'Pull',
           ex: [
-            { n: 'Incline Dumbbell Bench Press', g: 'chest', sets: 4, reps: '8-10' },
-            { n: 'Machine Supported Dips', g: 'chest', sets: 4, reps: '8-10' },
-            { n: 'Dumbbell Shoulder Press', g: 'shoulder', sets: 3, reps: '10-12' },
-            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' },
-            { n: 'Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' }
+            { n: 'Selector Chest Supported Row Machine, Underhand Grip', g: 'back', sets: 4, reps: '10-12' },
+            { n: 'Flat Dumbbell Pullover', g: 'back', sets: 4, reps: '8-10' },
+            { n: 'Rear Delt Machine', g: 'shoulder', sets: 3, reps: '10-12' },
+            { n: 'Standing Dumbbell Curl', g: 'bi', sets: 3, reps: '8-10' },
+            { n: 'Concentration Curl', g: 'bi', sets: 3, reps: '6-8' }
           ]
         },
         {
-          name: 'Pull',
+          name: 'Lower Body',
           ex: [
-            { n: 'Neutral Grip Lat Pulldown', g: 'back', sets: 4, reps: '8-10' },
-            { n: 'Chest Supported Dumbbell Row', g: 'back', sets: 4, reps: '8-10' },
-            { n: 'Face Pull', g: 'shoulder', sets: 3, reps: '12-15' },
-            { n: 'Hammer Curl', g: 'bi', sets: 3, reps: '10-12' },
-            { n: 'Hanging Leg Raise', g: 'core', sets: 3, reps: '12-15' }
+            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Leg Press Selector Machine', g: 'quad', sets: 3, reps: '8-10' },
+            { n: 'Seated Single Leg Curl Machine', g: 'post', sets: 4, reps: '8-10' },
+            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 3, reps: '6-8' },
+            { n: 'Side Plank', g: 'core', sets: 3, reps: '60 sec' }
+          ]
+        },
+        {
+          name: 'Upper Body',
+          ex: [
+            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 4, reps: '6-8' },
+            { n: 'Seated Dumbbell Overhead Press', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Selector Chest Press Machine', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 3, reps: '8-10' },
+            { n: 'Dumbbell Preacher Curl', g: 'bi', sets: 3, reps: '10-12' }
           ]
         }
       ]
@@ -91,6 +159,26 @@
           ]
         },
         {
+          name: 'Legs & Abs',
+          ex: [
+            { n: 'Goblet Squat', g: 'quad', sets: 4, reps: '6-8' },
+            { n: 'Floor Back Extension', g: 'back', sets: 4, reps: '12-15' },
+            { n: 'Dumbbell Step Up', g: 'quad', sets: 3, reps: '6-8' },
+            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 3, reps: '12-15' },
+            { n: 'Tuck Hollow', g: 'core', sets: 3, reps: '60 sec' }
+          ]
+        },
+        {
+          name: 'Shoulders & Biceps',
+          ex: [
+            { n: 'Selector Overhead Press Machine, Wide', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Rear Delt Machine', g: 'shoulder', sets: 3, reps: '6-8' },
+            { n: 'Dumbbell Incline Prone Reverse Fly', g: 'shoulder', sets: 3, reps: '6-8' },
+            { n: 'Preacher Curl Machine', g: 'bi', sets: 4, reps: '12-15' },
+            { n: 'Seated Dumbbell Hammer Curl', g: 'bi', sets: 3, reps: '10-12' }
+          ]
+        },
+        {
           name: 'Back',
           ex: [
             { n: 'Machine Supported Pull Ups, Wide Grip', g: 'back', sets: 4, reps: '6-8' },
@@ -109,26 +197,6 @@
             { n: 'Lying Leg Curl Machine', g: 'post', sets: 3, reps: '12-15' },
             { n: 'Seated Dumbbell Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' },
             { n: 'Situps', g: 'core', sets: 3, reps: '15-20' }
-          ]
-        },
-        {
-          name: 'Shoulders',
-          ex: [
-            { n: 'Seated Dumbbell Overhead Press', g: 'shoulder', sets: 4, reps: '8-10' },
-            { n: 'Dumbbell Upright Row', g: 'shoulder', sets: 3, reps: '12-15' },
-            { n: 'Lateral Raise', g: 'shoulder', sets: 4, reps: '12-15' },
-            { n: 'Rear Delt Machine', g: 'shoulder', sets: 4, reps: '12-15' },
-            { n: 'Incline Prone Dumbbell Shrugs', g: 'back', sets: 3, reps: '10-12' }
-          ]
-        },
-        {
-          name: 'Arms & Legs',
-          ex: [
-            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
-            { n: 'Lying Leg Curl Machine', g: 'post', sets: 4, reps: '10-12' },
-            { n: 'Standing Dumbbell Curl', g: 'bi', sets: 4, reps: '10-12' },
-            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 4, reps: '10-12' },
-            { n: 'Standing Calf Raise', g: 'calf', sets: 4, reps: '12-15' }
           ]
         }
       ]
@@ -152,41 +220,41 @@
         {
           name: 'Lower Body (Day 2)',
           ex: [
+            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '6-8' },
+            { n: 'Dumbbell Step Up', g: 'quad', sets: 3, reps: '6-8' },
+            { n: 'Seated Leg Curl Machine', g: 'post', sets: 4, reps: '10-12' },
+            { n: 'Standing Calf Raise', g: 'calf', sets: 4, reps: '12-15' },
+            { n: 'Situps', g: 'core', sets: 3, reps: '15-20' }
+          ]
+        },
+        {
+          name: 'Upper Body (Day 3)',
+          ex: [
+            { n: 'Machine Supported Pull Ups, Neutral Grip', g: 'back', sets: 4, reps: '12-15' },
+            { n: 'Dumbbell Bench Press', g: 'chest', sets: 4, reps: '6-8' },
+            { n: 'Standing Dumbbell Lateral Raise', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Standing Dumbbell Hammer Curl', g: 'bi', sets: 3, reps: '6-8' },
+            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' }
+          ]
+        },
+        {
+          name: 'Lower Body (Day 4)',
+          ex: [
             { n: 'Dumbbell Romanian Deadlift', g: 'post', sets: 3, reps: '8-10' },
             { n: 'Dumbbell Lunge', g: 'quad', sets: 4, reps: '8-10' },
-            { n: 'Leg Press Selector Machine', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Leg Press Selector Machine', g: 'quad', sets: 4, reps: '6-8' },
             { n: 'Seated Cable Russian Twist', g: 'core', sets: 4, reps: '8-10' },
             { n: 'Fitball Crunches', g: 'core', sets: 3, reps: '6-8' }
           ]
         },
         {
-          name: 'Upper Body (Day 3)',
+          name: 'Upper Body (Day 5)',
           ex: [
             { n: 'Selector Overhead Press Machine, Wide', g: 'shoulder', sets: 4, reps: '10-12' },
             { n: 'Chest Supported Dumbbell Row', g: 'back', sets: 4, reps: '6-8' },
             { n: 'High Cable Fly', g: 'chest', sets: 4, reps: '8-10' },
             { n: 'Standing Dumbbell Curl', g: 'bi', sets: 3, reps: '10-12' },
             { n: 'Seated Dumbbell Overhead Tricep Extensions', g: 'tri', sets: 3, reps: '6-8' }
-          ]
-        },
-        {
-          name: 'Lower Body (Day 4)',
-          ex: [
-            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
-            { n: 'Seated Single Leg Curl Machine', g: 'post', sets: 4, reps: '10-12' },
-            { n: 'Leg Extension', g: 'quad', sets: 3, reps: '12-15' },
-            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 4, reps: '10-12' },
-            { n: 'Plank', g: 'core', sets: 3, reps: '60 sec' }
-          ]
-        },
-        {
-          name: 'Upper Body (Day 5)',
-          ex: [
-            { n: 'Incline Dumbbell Bench Press', g: 'chest', sets: 4, reps: '8-10' },
-            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 4, reps: '8-10' },
-            { n: 'Seated Dumbbell Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' },
-            { n: 'Dumbbell Preacher Curl', g: 'bi', sets: 3, reps: '10-12' },
-            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' }
           ]
         }
       ]
