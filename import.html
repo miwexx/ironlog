@@ -27,6 +27,7 @@ button.alt{background:#1e2230;color:#fff;border:1px solid #2b3145}
   <h2>Sign in</h2>
   <input id="e" type="email" placeholder="Email" autocomplete="email">
   <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <label class="sub" style="display:block;margin-bottom:12px"><input type="checkbox" id="showp" style="width:auto;margin:0 6px 0 0;vertical-align:middle"> Show password</label>
   <button id="si">Sign in</button><button class="alt" id="su">Create account</button>
   <div class="msg err" id="lm"></div>
 </div>
@@ -116,6 +117,7 @@ $('save').onclick = async () => {
 const lerr = e => { $('lm').textContent = /invalid-credential|wrong-password|user-not-found/.test(e.code) ? 'Wrong email or password.' : /email-already/.test(e.code) ? 'Account exists. Use Sign in.' : /weak-password/.test(e.code) ? 'Password needs 6+ characters.' : e.message; };
 $('si').onclick = () => signInWithEmailAndPassword(auth, $('e').value.trim(), $('p').value).catch(lerr);
 $('su').onclick = () => createUserWithEmailAndPassword(auth, $('e').value.trim(), $('p').value).catch(lerr);
+$('showp').onchange = () => { $('p').type = $('showp').checked ? 'text' : 'password'; };
 $('out').onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, u => {
