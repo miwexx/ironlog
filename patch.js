@@ -43,9 +43,10 @@
 
   function cal() {
     var d = dpw(), t = total();
-    var curIdx = Math.min(BLOCKS.length - 1, Math.floor(t / d));
-    var planName = S.profile.goal === 'muscle' ? 'Hypertrophy Split' : S.profile.goal === 'strength' ? 'Strength Foundations' : 'Athletic Split';
-    var weeks = BLOCKS.map(function (b, wi) {
+    var blist = window.BLOCKS || BLOCKS;
+    var curIdx = Math.min(blist.length - 1, Math.floor(t / d));
+    var planName = S.routineName || (S.profile && S.profile.goal === 'muscle' ? 'Hypertrophy Split' : S.profile && S.profile.goal === 'strength' ? 'Strength Foundations' : 'Athletic Split');
+    var weeks = blist.map(function (b, wi) {
       var pills = '';
       for (var di = 0; di < d; di++) {
         var k = wi * d + di, done = k < t, act = k === t;
@@ -57,12 +58,12 @@
         '<div class="il-days">' + pills + '</div></div>';
     }).join('');
     mount('<div class="il-bar"><span style="width:40px"></span><div class="il-ttl">Plan Overview</div><button class="il-btn" onclick="ILP.close()">✕</button></div>' +
-      '<h1>' + planName + '</h1>' + weeks +
+      '<h1>' + esc(planName) + '</h1>' + weeks +
       '<button class="il-reset" onclick="ILP.reset()">Reset progress</button>');
   }
 
   function day(wi, di) {
-    var d = dpw(), t = total(), k = wi * d + di, b = BLOCKS[wi];
+    var d = dpw(), t = total(), k = wi * d + di, blist = window.BLOCKS || BLOCKS, b = blist[wi];
     var plan = (S.plan || [])[di], log = k < t ? S.logs[k] : null, u = S.profile.unit;
     var body;
     if (!plan) {
@@ -89,7 +90,6 @@
     var th = url ? '<img loading="lazy" src="' + url + '" alt="">' : '<div class="il-ph">' + (ICON[e.g] || '🏋️') + '</div>';
     return '<div class="il-ex">' + th + '<div><b>' + esc(e.n) + '</b><div class="s">' + line + '</div></div></div>';
   }
-
 
   var st2 = document.createElement('style');
   st2.textContent = '.il-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}' +
@@ -139,7 +139,8 @@
 
     var body;
     if (selLog) {
-      var blk = BLOCKS[Math.min(BLOCKS.length - 1, Math.floor(selIdx / d))];
+      var blist = window.BLOCKS || BLOCKS;
+      var blk = blist[Math.min(blist.length - 1, Math.floor(selIdx / d))];
       var exs = Array.isArray(selLog.ex) ? selLog.ex : [];
       body = '<div class="summary-modal" style="padding:4px 0 20px"><div class="phase-label">' + blk.title.toUpperCase() + '</div>' +
         '<h1 style="margin:6px 0 4px">Workout Highlights 🏆</h1>' +
