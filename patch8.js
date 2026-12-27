@@ -18,48 +18,192 @@
   var CURATED = [
     {
       title: 'Push / Pull / Legs Split',
-      tag: 'Get In Shape · 5 Days',
+      tag: 'Build Muscle · 5 Days a Week',
       days: 5,
-      split: ['Push', 'Pull', 'Legs', 'Upper', 'Lower'],
-      img: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80'
+      img: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80',
+      daysList: [
+        {
+          name: 'Upper Body',
+          ex: [
+            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 4, reps: '6-8' },
+            { n: 'Seated Dumbbell Overhead Press', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Selector Chest Press Machine', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 3, reps: '8-10' },
+            { n: 'Dumbbell Preacher Curl', g: 'bi', sets: 3, reps: '10-12' }
+          ]
+        },
+        {
+          name: 'Lower Body',
+          ex: [
+            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Leg Press Selector Machine', g: 'quad', sets: 3, reps: '8-10' },
+            { n: 'Seated Single Leg Curl Machine', g: 'post', sets: 4, reps: '8-10' },
+            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 3, reps: '6-8' },
+            { n: 'Side Plank', g: 'core', sets: 3, reps: '60 sec' }
+          ]
+        },
+        {
+          name: 'Legs',
+          ex: [
+            { n: 'Dumbbell Deadlift', g: 'post', sets: 4, reps: '6-8' },
+            { n: 'Leg Extension', g: 'quad', sets: 4, reps: '12-15' },
+            { n: 'Dumbbell Lunge', g: 'quad', sets: 3, reps: '8-10' },
+            { n: 'Standing Calf Raise', g: 'calf', sets: 3, reps: '12-15' },
+            { n: 'Plank', g: 'core', sets: 3, reps: '60 sec' }
+          ]
+        },
+        {
+          name: 'Push',
+          ex: [
+            { n: 'Incline Dumbbell Bench Press', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Machine Supported Dips', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Dumbbell Shoulder Press', g: 'shoulder', sets: 3, reps: '10-12' },
+            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' },
+            { n: 'Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' }
+          ]
+        },
+        {
+          name: 'Pull',
+          ex: [
+            { n: 'Neutral Grip Lat Pulldown', g: 'back', sets: 4, reps: '8-10' },
+            { n: 'Chest Supported Dumbbell Row', g: 'back', sets: 4, reps: '8-10' },
+            { n: 'Face Pull', g: 'shoulder', sets: 3, reps: '12-15' },
+            { n: 'Hammer Curl', g: 'bi', sets: 3, reps: '10-12' },
+            { n: 'Hanging Leg Raise', g: 'core', sets: 3, reps: '12-15' }
+          ]
+        }
+      ]
     },
     {
-      title: 'Bro Split - Hypertrophy',
-      tag: 'Get In Shape · 5 Days',
+      title: 'Bro Split',
+      tag: 'Build Muscle · 5 Days a Week',
       days: 5,
-      split: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'],
-      customDays: [
-        { name: 'Chest Day', grps: ['chest', 'chest', 'chest', 'tri', 'tri', 'core'] },
-        { name: 'Back Day', grps: ['back', 'back', 'back', 'bi', 'bi', 'core'] },
-        { name: 'Shoulder Day', grps: ['shoulder', 'shoulder', 'shoulder', 'back', 'core'] },
-        { name: 'Arm Day', grps: ['bi', 'bi', 'bi', 'tri', 'tri', 'tri'] },
-        { name: 'Leg Day', grps: ['quad', 'quad', 'post', 'post', 'calf', 'core'] }
-      ],
-      img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80'
+      img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80',
+      daysList: [
+        {
+          name: 'Chest & Triceps',
+          ex: [
+            { n: 'Machine Supported Dips', g: 'chest', sets: 4, reps: '6-8' },
+            { n: 'Incline Dumbbell Bench Press', g: 'chest', sets: 4, reps: '6-8' },
+            { n: 'Dumbbell Fly', g: 'chest', sets: 3, reps: '12-15' },
+            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 4, reps: '6-8' },
+            { n: 'Seated Dumbbell Overhead Tricep Extensions', g: 'tri', sets: 3, reps: '12-15' }
+          ]
+        },
+        {
+          name: 'Back',
+          ex: [
+            { n: 'Machine Supported Pull Ups, Wide Grip', g: 'back', sets: 4, reps: '6-8' },
+            { n: 'Neutral Grip Lat Pulldown', g: 'back', sets: 4, reps: '10-12' },
+            { n: 'Chest Supported Dumbbell Row', g: 'back', sets: 4, reps: '6-8' },
+            { n: 'Standing Cable Pullover Rope', g: 'back', sets: 3, reps: '8-10' },
+            { n: 'Incline Prone Dumbbell Shrugs', g: 'back', sets: 3, reps: '8-10' }
+          ]
+        },
+        {
+          name: 'Full Body',
+          ex: [
+            { n: 'Selector Chest Press Machine', g: 'chest', sets: 3, reps: '8-10' },
+            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 3, reps: '6-8' },
+            { n: 'Leg Extension', g: 'quad', sets: 3, reps: '12-15' },
+            { n: 'Lying Leg Curl Machine', g: 'post', sets: 3, reps: '12-15' },
+            { n: 'Seated Dumbbell Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' },
+            { n: 'Situps', g: 'core', sets: 3, reps: '15-20' }
+          ]
+        },
+        {
+          name: 'Shoulders',
+          ex: [
+            { n: 'Seated Dumbbell Overhead Press', g: 'shoulder', sets: 4, reps: '8-10' },
+            { n: 'Dumbbell Upright Row', g: 'shoulder', sets: 3, reps: '12-15' },
+            { n: 'Lateral Raise', g: 'shoulder', sets: 4, reps: '12-15' },
+            { n: 'Rear Delt Machine', g: 'shoulder', sets: 4, reps: '12-15' },
+            { n: 'Incline Prone Dumbbell Shrugs', g: 'back', sets: 3, reps: '10-12' }
+          ]
+        },
+        {
+          name: 'Arms & Legs',
+          ex: [
+            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Lying Leg Curl Machine', g: 'post', sets: 4, reps: '10-12' },
+            { n: 'Standing Dumbbell Curl', g: 'bi', sets: 4, reps: '10-12' },
+            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 4, reps: '10-12' },
+            { n: 'Standing Calf Raise', g: 'calf', sets: 4, reps: '12-15' }
+          ]
+        }
+      ]
     },
     {
-      title: 'Full Body Foundations',
-      tag: 'Beginner / Intermediate · 3 Days',
-      days: 3,
-      split: ['Full', 'Full', 'Full'],
-      img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80'
+      title: 'Upper / Lower Split',
+      tag: 'Build Muscle · 5 Days a Week',
+      days: 5,
+      img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
+      daysList: [
+        {
+          name: 'Upper Body (Day 1)',
+          ex: [
+            { n: 'Machine Supported Dips', g: 'chest', sets: 4, reps: '10-12' },
+            { n: 'Selector Chest Supported Row Machine, Neutral Grip, Narrow', g: 'back', sets: 4, reps: '10-12' },
+            { n: 'Dumbbell Upright Row', g: 'shoulder', sets: 3, reps: '12-15' },
+            { n: 'Rear Delt Machine', g: 'shoulder', sets: 4, reps: '12-15' },
+            { n: 'Standing Cable Tricep Pushdown, Straight Bar', g: 'tri', sets: 3, reps: '8-10' }
+          ]
+        },
+        {
+          name: 'Lower Body (Day 2)',
+          ex: [
+            { n: 'Dumbbell Romanian Deadlift', g: 'post', sets: 3, reps: '8-10' },
+            { n: 'Dumbbell Lunge', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Leg Press Selector Machine', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Seated Cable Russian Twist', g: 'core', sets: 4, reps: '8-10' },
+            { n: 'Fitball Crunches', g: 'core', sets: 3, reps: '6-8' }
+          ]
+        },
+        {
+          name: 'Upper Body (Day 3)',
+          ex: [
+            { n: 'Selector Overhead Press Machine, Wide', g: 'shoulder', sets: 4, reps: '10-12' },
+            { n: 'Chest Supported Dumbbell Row', g: 'back', sets: 4, reps: '6-8' },
+            { n: 'High Cable Fly', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Standing Dumbbell Curl', g: 'bi', sets: 3, reps: '10-12' },
+            { n: 'Seated Dumbbell Overhead Tricep Extensions', g: 'tri', sets: 3, reps: '6-8' }
+          ]
+        },
+        {
+          name: 'Lower Body (Day 4)',
+          ex: [
+            { n: 'Smith Machine Squat', g: 'quad', sets: 4, reps: '8-10' },
+            { n: 'Seated Single Leg Curl Machine', g: 'post', sets: 4, reps: '10-12' },
+            { n: 'Leg Extension', g: 'quad', sets: 3, reps: '12-15' },
+            { n: 'Seated Calf Raise Machine', g: 'calf', sets: 4, reps: '10-12' },
+            { n: 'Plank', g: 'core', sets: 3, reps: '60 sec' }
+          ]
+        },
+        {
+          name: 'Upper Body (Day 5)',
+          ex: [
+            { n: 'Incline Dumbbell Bench Press', g: 'chest', sets: 4, reps: '8-10' },
+            { n: 'Wide Grip Lat Pulldown', g: 'back', sets: 4, reps: '8-10' },
+            { n: 'Seated Dumbbell Lateral Raise', g: 'shoulder', sets: 3, reps: '12-15' },
+            { n: 'Dumbbell Preacher Curl', g: 'bi', sets: 3, reps: '10-12' },
+            { n: 'Standing Cable Tricep Pushdown, Rope', g: 'tri', sets: 3, reps: '10-12' }
+          ]
+        }
+      ]
     }
   ];
 
   function getPlanForCurated(c) {
-    var prof = Object.assign({}, S.profile || { goal: 'muscle', mins: 60, eq: 'G', lvl: 'intermediate', unit: 'lb' });
-    prof.days = c.days;
-    if (c.customDays) {
-      return c.customDays.map(function (cd, di) {
-        var ex = [];
-        cd.grps.forEach(function (grp) {
-          var pickEx = EX.filter(function (x) { return x.g === grp; })[0];
-          if (pickEx) ex.push({ n: pickEx.n, g: pickEx.g, q: pickEx.q, sets: 3, reps: '8-12', targetWeight: prof.unit === 'kg' ? 15 : 25 });
-        });
-        return { t: cd.name, name: cd.name, ex: ex };
-      });
-    }
-    return genPlan(prof);
+    var u = (S.profile && S.profile.unit) || 'lb', baseW = u === 'kg' ? 15 : 25;
+    return c.daysList.map(function (day) {
+      return {
+        t: day.name,
+        name: day.name,
+        ex: day.ex.map(function (e) {
+          return { n: e.n, g: e.g, q: String(e.n).toLowerCase(), sets: e.sets, reps: String(e.reps), targetWeight: baseW };
+        })
+      };
+    });
   }
 
   function previewCurated(idx) {
@@ -90,17 +234,21 @@
     var c = CURATED[idx];
     if (!c) return;
     if (!confirm('Adopt "' + c.title + '" as your active routine?')) return;
+    S.profile = Object.assign({ goal: 'muscle', mins: 50, eq: 'G', lvl: 'intermediate', unit: 'lb', avoid: '' }, S.profile || {});
     S.profile.days = c.days;
     S.plan = getPlanForCurated(c);
     S.routineName = c.title;
     S.routineId = 'curated_' + idx;
     S.startDate = null;
     S.active = null;
+    UI.tab = 'home';
+    UI.weekOff = 0;
+    UI.selDayOffset = (new Date().getDay() + 6) % 7;
     save();
     var p = document.getElementById('ilprev');
     if (p) p.remove();
     toast('Routine adopted ✓');
-    go('home');
+    render();
   }
 
   function perks() {
@@ -118,7 +266,7 @@
   }
 
   window.applyCurated = function (idx) { previewCurated(idx); };
-  window.ILPREV = { adopt: adopt, perks: perks };
+  window.ILPREV = { adopt: adopt, perks: perks, curated: CURATED };
 
   var pend = false;
   var app = document.getElementById('app');
