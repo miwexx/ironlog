@@ -13,11 +13,11 @@
 
   // 2. Direct name aliases for catalog image & guide resolution
   var ALIASES = {
+    'selector chest supported row machine, underhand grip': 'lever reverse grip vertical row',
+    'selector chest supported row machine, neutral grip, narrow': 'lever seated row',
     'flat dumbbell pullover': 'straight-arm dumbbell pullover',
     'rear delt machine': 'reverse machine flyes',
     'selector chest press machine': 'lever chest press',
-    'selector chest supported row machine, underhand grip': 'seated cable rows',
-    'selector chest supported row machine, neutral grip, narrow': 'seated cable rows',
     'selector overhead press machine, wide': 'lever shoulder press',
     'machine supported dips': 'assisted triceps dip',
     'machine supported pull ups, wide grip': 'assisted pull-up',
@@ -51,7 +51,7 @@
     return oldFind ? oldFind(q) : null;
   };
 
-  // 3. Routine Preview styles & fixed bottom action bar
+  // 3. Routine Preview styles & fixed bottom action bar + modal elevation
   var css = '#ilprev{position:fixed;inset:0;z-index:9999;background:#0c0d12;color:#fff;display:flex;flex-direction:column}' +
     '#ilprev .head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:#0c0d12;border-bottom:1px solid #1a1e2c;flex:none}' +
     '#ilprev .btn-x{background:#1a1d27;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;line-height:1}' +
@@ -66,9 +66,10 @@
     '#ilprev .ex-th{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#0e111a;display:grid;place-items:center;font-size:24px;flex:none}' +
     '#ilprev .ex-nm{font-weight:700;font-size:14px}' +
     '#ilprev .ex-sub{font-size:12px;opacity:.7;margin-top:3px}' +
-    '#ilprev .ex-guide-pill{margin-left:auto;padding:5px 11px;border-radius:999px;background:#1e2333;color:#fff;border:1px solid #2d344a;font-size:11px;font-weight:700;flex:none}' +
+    '#ilprev .ex-guide-pill{margin-left:auto;padding:6px 12px;border-radius:999px;background:#1e2333;color:#ffd600;border:1px solid #2d344a;font-size:12px;font-weight:800;flex:none}' +
     '#ilprev .foot{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(to top, #0c0d12 85%, rgba(12,13,18,0));z-index:10}' +
-    '#ilprev .adopt-btn{width:100%;padding:16px;border:0;border-radius:16px;background:#ffd600;color:#0c0d12;font-weight:800;font-size:16px;box-shadow:0 4px 20px rgba(255,214,0,.35)}';
+    '#ilprev .adopt-btn{width:100%;padding:16px;border:0;border-radius:16px;background:#ffd600;color:#0c0d12;font-weight:800;font-size:16px;box-shadow:0 4px 20px rgba(255,214,0,.35)}' +
+    '.modal, #md, #md .modal{z-index:10005!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // 4. Exact Gymverse verified 5-Day routines
@@ -263,7 +264,18 @@
     });
   }
 
-  // 5. Override Library view so banners show the exact titles & subtitle tags
+  // 5. Open Guide helper that ensures proper registration and z-index elevation
+  function openGuide(n, g) {
+    var k = String(n).toLowerCase().trim();
+    var q = ALIASES[k] || k;
+    if (typeof detail === 'function') {
+      detail(q, n, g);
+    } else if (typeof dt === 'function' && typeof rg === 'function') {
+      dt(rg({ n: n, q: q, g: g }));
+    }
+  }
+
+  // 6. Override Library view so banners show the exact titles & subtitle tags
   var oldLib = window.library;
   window.library = function () {
     var q = typeof LQ !== 'undefined' ? LQ.trim() : '';
@@ -296,11 +308,10 @@
       var rows = d.ex.map(function (e) {
         var u = typeof img === 'function' ? img(e.q) : null;
         var th = u ? '<img class="ex-th" loading="lazy" src="' + u + '">' : '<div class="ex-th">' + (ICON[e.g] || '🏋️') + '</div>';
-        var regIdx = typeof rg === 'function' ? rg(e) : -1;
-        var click = regIdx >= 0 ? ' onclick="dt(' + regIdx + ')"' : '';
-        return '<div class="ex-row"' + click + '>' + th +
+        var safeN = e.n.replace(/'/g, "\\'");
+        return '<div class="ex-row" onclick="ILPREV.guide(\'' + safeN + '\',\'' + e.g + '\')">' + th +
           '<div><div class="ex-nm">' + esc(e.n) + '</div><div class="ex-sub">' + (GN[e.g] || e.g) + ' · ' + e.sets + ' sets × ' + e.reps + '</div></div>' +
-          '<span class="ex-guide-pill">Guide</span></div>';
+          '<span class="ex-guide-pill">Guide ›</span></div>';
       }).join('');
       return '<div class="day-card"><div class="day-title"><span>Day ' + (i + 1) + ' · ' + esc(d.name) + '</span><small style="opacity:.6">' + d.ex.length + ' exercises</small></div>' + rows + '</div>';
     }).join('');
@@ -353,7 +364,7 @@
   }
 
   window.applyCurated = function (idx) { previewCurated(idx); };
-  window.ILPREV = { adopt: adopt, perks: perks, curated: CURATED };
+  window.ILPREV = { adopt: adopt, perks: perks, curated: CURATED, guide: openGuide };
 
   var pend = false;
   var app = document.getElementById('app');
