@@ -1,88 +1,77 @@
 (function () {
   // 1. Expand progression block system to 8 Weeks
   window.BLOCKS = [
-    {
-      week: 1,
-      name: 'Foundations',
-      title: 'Week 1 - Foundations',
-      color: '#3a86ff',
-      mult: 1.00,
-      desc: 'Start with controlled working weights to establish technical baselines and prepare muscles for progressive load.'
-    },
-    {
-      week: 2,
-      name: 'Load',
-      title: 'Week 2 - Load',
-      color: '#00b4d8',
-      mult: 1.04,
-      desc: 'Increase load by 3-5% or add reps while keeping clean form across all working sets.'
-    },
-    {
-      week: 3,
-      name: 'Progression',
-      title: 'Week 3 - Progression',
-      color: '#ffd600',
-      mult: 1.08,
-      desc: 'Build training volume and drive progressive overload based on your previous week’s weights.'
-    },
-    {
-      week: 4,
-      name: 'Load+',
-      title: 'Week 4 - Load+',
-      color: '#ffa000',
-      mult: 1.12,
-      desc: 'Drive training intensity upward with challenging working sets to maximize mechanical tension.'
-    },
-    {
-      week: 5,
-      name: 'Consolidate',
-      title: 'Week 5 - Consolidate',
-      color: '#ff8500',
-      mult: 1.15,
-      desc: 'Lock in weight gains and refine execution at higher training loads.'
-    },
-    {
-      week: 6,
-      name: 'Overload',
-      title: 'Week 6 - Overload',
-      color: '#ff6b4a',
-      mult: 1.18,
-      desc: 'Step up resistance to push past plateaus and stimulate hypertrophy.'
-    },
-    {
-      week: 7,
-      name: 'Pre-Peak',
-      title: 'Week 7 - Pre-Peak',
-      color: '#ff4d6d',
-      mult: 1.22,
-      desc: 'Approach top working loads and test strength thresholds ahead of your final peak testing week.'
-    },
-    {
-      week: 8,
-      name: 'Peak',
-      title: 'Week 8 - Peak',
-      color: '#ff1443',
-      mult: 1.25,
-      desc: 'Hit peak performance, test your progression limits, and set new personal records across primary lifts.'
-    }
+    { week: 1, name: 'Foundations', title: 'Week 1 - Foundations', color: '#3a86ff', mult: 1.00, desc: 'Start with controlled working weights to establish technical baselines and prepare muscles for progressive load.' },
+    { week: 2, name: 'Load', title: 'Week 2 - Load', color: '#00b4d8', mult: 1.04, desc: 'Increase load by 3-5% or add reps while keeping clean form across all working sets.' },
+    { week: 3, name: 'Progression', title: 'Week 3 - Progression', color: '#ffd600', mult: 1.08, desc: 'Build training volume and drive progressive overload based on your previous week’s weights.' },
+    { week: 4, name: 'Load+', title: 'Week 4 - Load+', color: '#ffa000', mult: 1.12, desc: 'Drive training intensity upward with challenging working sets to maximize mechanical tension.' },
+    { week: 5, name: 'Consolidate', title: 'Week 5 - Consolidate', color: '#ff8500', mult: 1.15, desc: 'Lock in weight gains and refine execution at higher training loads.' },
+    { week: 6, name: 'Overload', title: 'Week 6 - Overload', color: '#ff6b4a', mult: 1.18, desc: 'Step up resistance to push past plateaus and stimulate hypertrophy.' },
+    { week: 7, name: 'Pre-Peak', title: 'Week 7 - Pre-Peak', color: '#ff4d6d', mult: 1.22, desc: 'Approach top working loads and test strength thresholds ahead of your final peak testing week.' },
+    { week: 8, name: 'Peak', title: 'Week 8 - Peak', color: '#ff1443', mult: 1.25, desc: 'Hit peak performance, test your progression limits, and set new personal records across primary lifts.' }
   ];
 
-  var css = '#ilprev{position:fixed;inset:0;z-index:9999;background:#0c0d12;color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}' +
-    '#ilprev .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;position:sticky;top:0;background:#0c0d12;padding:6px 0;z-index:2}' +
+  // 2. Direct name aliases for catalog image & guide resolution
+  var ALIASES = {
+    'flat dumbbell pullover': 'straight-arm dumbbell pullover',
+    'rear delt machine': 'reverse machine flyes',
+    'selector chest press machine': 'lever chest press',
+    'selector chest supported row machine, underhand grip': 'seated cable rows',
+    'selector chest supported row machine, neutral grip, narrow': 'seated cable rows',
+    'selector overhead press machine, wide': 'lever shoulder press',
+    'machine supported dips': 'assisted triceps dip',
+    'machine supported pull ups, wide grip': 'assisted pull-up',
+    'machine supported pull ups, neutral grip': 'assisted pull-up',
+    'standing cable tricep pushdown, rope': 'triceps pushdown - rope attachment',
+    'standing cable tricep pushdown, straight bar': 'triceps pushdown',
+    'seated dumbbell overhead tricep extensions': 'standing dumbbell triceps extension',
+    'standing cable pullover rope': 'straight-arm cable pushdown',
+    'incline prone dumbbell shrugs': 'dumbbell shrug',
+    'preacher curl machine': 'machine bicep curl',
+    'dumbbell incline prone reverse fly': 'reverse flyes',
+    'seated single leg curl machine': 'seated leg curl',
+    'seated leg curl machine': 'seated leg curl',
+    'seated calf raise machine': 'seated calf raise',
+    'leg press selector machine': 'leg press',
+    'low cable fly': 'low cable crossover',
+    'high cable fly': 'cable crossover',
+    'floor back extension': 'superman',
+    'tuck hollow': 'flat bench leg raise',
+    'seated cable russian twist': 'russian twist',
+    'fitball crunches': 'exercise ball crunch',
+    'chest supported dumbbell row': 'bent over dumbbell row',
+    'dumbbell step up': 'dumbbell step ups'
+  };
+
+  var oldFind = window.find;
+  window.find = function (q) {
+    if (!q) return null;
+    var k = String(q).toLowerCase().trim();
+    if (ALIASES[k]) q = ALIASES[k];
+    return oldFind ? oldFind(q) : null;
+  };
+
+  // 3. Routine Preview styles & fixed bottom action bar
+  var css = '#ilprev{position:fixed;inset:0;z-index:9999;background:#0c0d12;color:#fff;display:flex;flex-direction:column}' +
+    '#ilprev .head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:#0c0d12;border-bottom:1px solid #1a1e2c;flex:none}' +
     '#ilprev .btn-x{background:#1a1d27;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;line-height:1}' +
+    '#ilprev .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 90px)}' +
     '#ilprev .hero-img{width:100%;height:180px;border-radius:18px;object-fit:cover;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.5)}' +
     '#ilprev .tag{color:#ffd600;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}' +
     '#ilprev h1{font-size:24px;margin:4px 0 14px}' +
     '#ilprev .day-card{background:#151824;border:1px solid #232738;border-radius:16px;padding:14px;margin-bottom:12px}' +
     '#ilprev .day-title{font-weight:800;font-size:15px;margin-bottom:10px;color:#ffd600;display:flex;justify-content:space-between}' +
-    '#ilprev .ex-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #1c2130}' +
+    '#ilprev .ex-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1c2130;cursor:pointer}' +
     '#ilprev .ex-row:last-child{border-bottom:0}' +
-    '#ilprev .ex-th{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#0e111a;display:grid;place-items:center;font-size:22px;flex:none}' +
+    '#ilprev .ex-th{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#0e111a;display:grid;place-items:center;font-size:24px;flex:none}' +
     '#ilprev .ex-nm{font-weight:700;font-size:14px}' +
     '#ilprev .ex-sub{font-size:12px;opacity:.7;margin-top:3px}' +
-    '#ilprev .adopt-btn{position:sticky;bottom:10px;width:100%;padding:16px;border:0;border-radius:16px;background:#ffd600;color:#0c0d12;font-weight:800;font-size:16px;margin-top:16px;box-shadow:0 4px 20px rgba(255,214,0,.35)}';
+    '#ilprev .ex-guide-pill{margin-left:auto;padding:5px 11px;border-radius:999px;background:#1e2333;color:#fff;border:1px solid #2d344a;font-size:11px;font-weight:700;flex:none}' +
+    '#ilprev .foot{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(to top, #0c0d12 85%, rgba(12,13,18,0));z-index:10}' +
+    '#ilprev .adopt-btn{width:100%;padding:16px;border:0;border-radius:16px;background:#ffd600;color:#0c0d12;font-weight:800;font-size:16px;box-shadow:0 4px 20px rgba(255,214,0,.35)}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  // 4. Exact Gymverse verified 5-Day routines
   var CURATED = [
     {
       title: 'Push / Pull / Legs Split',
@@ -274,6 +263,30 @@
     });
   }
 
+  // 5. Override Library view so banners show the exact titles & subtitle tags
+  var oldLib = window.library;
+  window.library = function () {
+    var q = typeof LQ !== 'undefined' ? LQ.trim() : '';
+    if ((typeof LG !== 'undefined' && LG) || q) {
+      return oldLib ? oldLib.apply(this, arguments) : '';
+    }
+    return '<div class="top-nav"><h1>Library</h1><button class="icon-btn" onclick="ILPREV.perks()">🎁</button></div>' +
+      '<div class="sub" style="margin-bottom:12px">Curated Training Programs</div>' +
+      CURATED.map(function (c, i) {
+        return '<div class="prog-banner" onclick="applyCurated(' + i + ')">' +
+          '<img src="' + c.img + '" alt="' + esc(c.title) + '">' +
+          '<div class="prog-banner-content">' +
+          '<div class="prog-tag">' + esc(c.tag) + '</div>' +
+          '<h2>' + esc(c.title) + '</h2>' +
+          '</div></div>';
+      }).join('') +
+      '<h2>Browse by Target Muscle</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      Object.keys(GN).map(function (g) {
+        return '<button class="btn alt sm" style="width:100%;padding:14px;border-radius:14px;text-align:left" onclick="pickG(\'' + g + '\')">' +
+          (ICON[g] || '🎯') + ' ' + GN[g] + '</button>';
+      }).join('') + '</div>';
+  };
+
   function previewCurated(idx) {
     var c = CURATED[idx];
     if (!c) return;
@@ -283,19 +296,25 @@
       var rows = d.ex.map(function (e) {
         var u = typeof img === 'function' ? img(e.q) : null;
         var th = u ? '<img class="ex-th" loading="lazy" src="' + u + '">' : '<div class="ex-th">' + (ICON[e.g] || '🏋️') + '</div>';
-        return '<div class="ex-row">' + th + '<div><div class="ex-nm">' + esc(e.n) + '</div><div class="ex-sub">' + (GN[e.g] || e.g) + ' · ' + e.sets + ' sets × ' + e.reps + '</div></div></div>';
+        var regIdx = typeof rg === 'function' ? rg(e) : -1;
+        var click = regIdx >= 0 ? ' onclick="dt(' + regIdx + ')"' : '';
+        return '<div class="ex-row"' + click + '>' + th +
+          '<div><div class="ex-nm">' + esc(e.n) + '</div><div class="ex-sub">' + (GN[e.g] || e.g) + ' · ' + e.sets + ' sets × ' + e.reps + '</div></div>' +
+          '<span class="ex-guide-pill">Guide</span></div>';
       }).join('');
       return '<div class="day-card"><div class="day-title"><span>Day ' + (i + 1) + ' · ' + esc(d.name) + '</span><small style="opacity:.6">' + d.ex.length + ' exercises</small></div>' + rows + '</div>';
     }).join('');
 
     var el = document.getElementById('ilprev');
     if (!el) { el = document.createElement('div'); el.id = 'ilprev'; document.body.appendChild(el); }
-    el.innerHTML = '<div class="bar"><span style="width:40px"></span><div style="font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.7">Routine Preview</div><button class="btn-x" onclick="document.getElementById(\'ilprev\').remove()">✕</button></div>' +
+    el.innerHTML = '<div class="head"><span style="width:40px"></span><div style="font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.8">Routine Preview</div><button class="btn-x" onclick="document.getElementById(\'ilprev\').remove()">✕</button></div>' +
+      '<div class="body">' +
       '<img class="hero-img" src="' + c.img + '">' +
       '<div class="tag">' + esc(c.tag) + '</div>' +
       '<h1>' + esc(c.title) + '</h1>' +
       daysHtml +
-      '<button class="adopt-btn" onclick="ILPREV.adopt(' + idx + ')">Adopt this routine</button>';
+      '</div>' +
+      '<div class="foot"><button class="adopt-btn" onclick="ILPREV.adopt(' + idx + ')">Adopt this routine</button></div>';
   }
 
   function adopt(idx) {
